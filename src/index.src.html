@@ -451,7 +451,7 @@ function animateDice(a, b) { return new Promise(done => {
 // ---------------- coins ----------------
 const layer = $('layer');
 function buildCoins() {
-  layer.innerHTML = ''; ui.els = []; ui.focusTurn = -1; ui.disp = g.players.map(p => p.pos);
+  layer.innerHTML = ''; ui.els = []; ui.focusTurn = -1; ui.hold = false; clearTimeout(ui.holdT); ui.disp = g.players.map(p => p.pos);
   g.players.forEach((p, i) => { const d = document.createElement('div'); d.className = 'coin';
     d.innerHTML = `<img src="${A['coin_' + p.color]}" alt=""><span class="face"></span>`; layer.appendChild(d); ui.els.push(d); });
   layout();
@@ -589,12 +589,20 @@ function setMat(color) {
 function refresh() {
   if (!g) return;
   const ti = ui.busy ? ui.actor : g.turn, p = g.players[ti];
+  if (!ui.busy && !g.over && ui.els.length && ti !== ui.focusTurn) {
+    const zoomed = $('boardWrap').classList.contains('zoomed'), first = ui.focusTurn < 0;
+    ui.focusTurn = ti;
+    if (zoomed && !first) {                     // let everyone see where the last coin ended up, then move to the next player
+      ui.hold = true; clearTimeout(ui.holdT);
+      ui.holdT = setTimeout(() => { ui.hold = false; if (g && g.turn === ti) focusTurn(ti); refresh(); aiKick(); }, 2000);
+    } else requestAnimationFrame(() => focusTurn(ti));
+  }
   $('turnCoin').src = A['coin_' + p.color];
   setMat(p.color);
   $('turnName').textContent = g.over ? 'Game over' : (p.auto ? '🤖 ' : '') + p.name;
   $('modeBadge').textContent = g.mode === 'each' ? 'Each roll' : 'Final count';
   $('msg').textContent = message();
-  const canR = !ui.busy && !ui.replay && E.canRoll(g) && !E.cur(g).auto && !overlayOpen();
+  const canR = !ui.busy && !ui.hold && !ui.replay && E.canRoll(g) && !E.cur(g).auto && !overlayOpen();
   $('rollBtn').disabled = !canR;
   $('rollBtn').textContent = g.series ? 'Roll again' : 'Roll';
   $('nextBtn').classList.toggle('show', g.phase === 'next' && !ui.busy);
@@ -623,7 +631,6 @@ function refresh() {
     notes.innerHTML = html;
   }
   ui.els.forEach((el, i) => el.classList.toggle('cur', !g.over && i === ti));
-  if (!ui.busy && !g.over && ui.els.length && ti !== ui.focusTurn) { ui.focusTurn = ti; requestAnimationFrame(() => focusTurn(ti)); }
   $('mAuto').textContent = 'Auto-pass to next player: ' + (g.autoPass ? 'On' : 'Off');
   $('menuMode').textContent = 'Coins move: ' + (g.mode === 'each' ? 'for each roll' : 'on final count') + ' (locked)';
 }
@@ -651,7 +658,7 @@ function forcedRoll() {                               // test scenarios can set 
 }
 function testBadge() { const n = ui.forced ? ui.forced.length : 0; $('testBadge').textContent = `🧪 ${n}`; $('testBadge').title = `${n} test dice values left`; $('testBadge').classList.toggle('on', n > 0); }
 async function doRoll(given) {
-  if (!g || ui.busy || !E.canRoll(g)) return false;
+  if (!g || ui.busy || (ui.hold && !given) || !E.canRoll(g)) return false;
   if (ui.replay && !given) return false;
   ac(); ui.actor = ui.noteBy = g.turn; ui.busy = true; ui.note = ''; $('rollVal').textContent = ''; refresh();
   const r = given || forcedRoll() || E.rollValue();
@@ -677,7 +684,7 @@ function afterStep() {
 }
 function aiKick() {
   clearTimeout(aiKick.h);
-  aiKick.h = setTimeout(() => { if (g && !ui.busy && !ui.replay && !overlayOpen() && g.phase === 'roll' && E.cur(g).auto) doRoll(); }, 700);
+  aiKick.h = setTimeout(() => { if (g && !ui.busy && !ui.hold && !ui.replay && !overlayOpen() && g.phase === 'roll' && E.cur(g).auto) doRoll(); }, 700);
 }
 function showAsk() {
   const left = g.players.filter(q => q.rank == null), names = left.map(q => q.name).join(', ');
@@ -841,6 +848,7 @@ async function playRecording(d) {
     while (R.paused && !R.stop) await sleep(100);
     if (R.stop) break;
     $('rInfo').textContent = `▶ Replay ${i + 1} / ${n}`;
+    while (ui.hold && !R.stop) await sleep(50);              // zoomed: wait while the board pauses on the last coin
     if (!(await replayStep(d.events[i]))) { ok = false; toast(`Recording stopped at step ${i + 1}: it does not match the game`, 5000); break; }
     await sleep(500);
   }
