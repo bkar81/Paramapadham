@@ -1,0 +1,50 @@
+{
+ "app": "paramapadham",
+ "type": "save",
+ "version": 1,
+ "test": {
+  "title": "Test 9: only computers left",
+  "expect": "Gold (the only real player) rolls 1 and finishes 1st. Blue and Red are computers, so the game asks whether you want to watch the computers play.",
+  "rolls": [
+   1
+  ]
+ },
+ "savedAt": "2026-12-01T19:45:11.103Z",
+ "game": {
+  "v": 1,
+  "mode": "each",
+  "autoPass": true,
+  "players": [
+   {
+    "name": "Gold",
+    "color": "gold",
+    "auto": false,
+    "pos": 131,
+    "rank": null
+   },
+   {
+    "name": "Blue",
+    "color": "blue",
+    "auto": true,
+    "pos": 60,
+    "rank": null
+   },
+   {
+    "name": "Red",
+    "color": "red",
+    "auto": true,
+    "pos": 70,
+    "rank": null
+   }
+  ],
+  "turn": 0,
+  "phase": "roll",
+  "series": null,
+  "last": null,
+  "nextRank": 1,
+  "askedCpu": false,
+  "ask": null,
+  "over": false,
+  "msg": ""
+ }
+}

@@ -9,6 +9,11 @@ The traditional Tamil Paramapadham (snakes and ladders) board game, as an instal
 - Two move modes, chosen at the start and locked: **Move for each roll** or **Move on final count**
 - Coins hop square by square; ladder climbs with a happy tune, snake bites with a sad one
 - Auto-pass to the next player can be turned on or off
+- 🎲 Random game: starts from a random mid-game position (nobody has finished; nobody stands on a snake head or ladder foot)
+- 🔍 Board zoom for small phones (the moving coin is followed)
+- 💾 Save / 📂 load games, ⏺ record games and ▶ play recordings
+- 📜 Paramapadham history and 📜 Dhayakattai history pages
+- Full screen by default (☰ menu to turn off), screen kept awake, phone Back button asks before leaving
 
 ## Rules
 - Two dhayakattai, 0–3 each; two blanks = 12. **1, 5, 6, 12** roll again; **2, 3, 4** end the turn.
@@ -21,7 +26,20 @@ The traditional Tamil Paramapadham (snakes and ladders) board game, as an instal
 Snakes: 17→6, 26→3, 43→21, 47→25, 55→33, 59→8, 75→10, 97→73, 106→1, 111→88, 113→109, 119→95, 121→100
 Ladders: 16→28, 19→39, 30→50, 41→61, 52→72, 63→83, 65→105, 74→94, 79→117, 87→115
 
+## Saved games and recordings
+☰ menu → **💾 Save game to file** downloads `paramapadham-YYYY-MM-DD-HHMM.json`; **📂 Load saved game** (menu or start screen) continues from it.
+**⏺ Start recording** / **Stop recording & save** (or tick "Record this game from the start") downloads `paramapadham-recording-….json` — it also stops and downloads by itself when the game ends. **▶ Play a recording** replays it (0.5 s between steps) with ⏸ pause and ⏹ stop, for screen-recording.
+
+### Editing a saved game for testing
+`game.players[]`: each player has `name`, `color` (`gold`, `blue`, `red`, `green`), `auto` (computer), `pos` (`0` = not on the board yet, `1`–`132`), `rank` (finishing place or `null`).
+Game level: `mode` (`each` = move for each roll, `total` = move on final count), `autoPass`, `turn` (index into players), `phase` (`roll`, `next`, `ask`, `over`), `ask` (`last`, `cpu`, `cpuLast` when phase is `ask`), `series` (the turn in progress, or `null`).
+A test file can add `"test": {"title", "expect", "rolls": [6, 1, 5]}` — the pop-up shows what should happen and the dice show those values first, then random.
+A recording holds a `start` game plus `events`: `roll {a,b,v}`, `next`, `answer {yes}`, `autoPass {on}`.
+
+## Test scenarios
+The `tests/` folder holds saved games for the tricky rules: entering with 1, ladder then snake, exact landing on 122, the 121 snake, 1,1,1,3 from 120 in final-count mode, a wasted round, the 1s-only zone, the "continue for the last player?" and "only computers left" questions. Load one with **📂 Load saved game**; a pop-up says what will happen. Regenerate them with `node src/mktests.js`.
+
 ## Files
 - `index.html` — the whole game in one file (images embedded)
 - `manifest.json`, `sw.js`, icons — install + offline support
-- `src/` — editable source: `engine.js` (rules), `index.src.html` (UI), `assets/`, `build.py` (rebuilds `index.html`), `test.js` (`node src/test.js`)
+- `src/` — editable source: `engine.js` (rules), `index.src.html` (UI), `assets/`, `build.py` (rebuilds `index.html`), `test.js` (`node src/test.js`), `mktests.js` (test scenarios)

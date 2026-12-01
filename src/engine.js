@@ -126,6 +126,47 @@ const Engine = (() => {
     return { p: S.p, rolls: S.rolls, total: used, live: !!g.series, wasted: S.wasted, start: S.start, vpos: S.vpos, end: S.end };
   }
 
-  return { COLORS, SNAKES, LADDERS, ZONE, LAST, EXTRA, rollValue, newGame, cur, canRoll, applyRoll, answer, next, strip, endGame };
+  // start from a random mid-game position: nobody finished, never on a snake head or ladder foot
+  function randomGame(players, opt = {}, rand = Math.random) {
+    const g = newGame(players, opt);
+    const safe = []; for (let n = 2; n < ZONE; n++) if (!SNAKES[n] && !LADDERS[n]) safe.push(n);
+    g.players.forEach(p => { const r = rand();
+      p.pos = r < 0.12 ? 0 : r < 0.22 ? ZONE + Math.floor(rand() * 6) : safe[Math.floor(rand() * safe.length)]; });
+    g.turn = Math.floor(rand() * g.players.length);
+    return g;
+  }
+
+  const clone = x => JSON.parse(JSON.stringify(x));
+
+  // check (and tidy) a game read from a file; returns an error message or null
+  function validate(x) {
+    try {
+      if (!x || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 4) return 'players missing';
+      const seen = new Set();
+      for (const p of x.players) {
+        if (!COLORS.includes(p.color) || seen.has(p.color)) return 'bad colour'; seen.add(p.color);
+        if (!Number.isInteger(p.pos) || p.pos < 0 || p.pos > LAST) return 'bad square for ' + p.name;
+        if (p.rank != null && !(Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 4)) return 'bad rank for ' + p.name;
+        if (p.pos === LAST && p.rank == null) return p.name + ' is on 132 without a rank';
+        p.name = String(p.name || p.color).slice(0, 14); p.auto = !!p.auto; if (p.rank === undefined) p.rank = null;
+      }
+      if (!['each', 'total'].includes(x.mode)) return 'bad move mode';
+      if (!Number.isInteger(x.turn) || x.turn < 0 || x.turn >= x.players.length) return 'bad turn';
+      if (!['roll', 'next', 'ask', 'over'].includes(x.phase)) return 'bad phase';
+      if (x.phase === 'ask' && !['last', 'cpu', 'cpuLast'].includes(x.ask)) return 'bad question';
+      if (x.phase !== 'ask') x.ask = null;
+      x.autoPass = x.autoPass !== false; x.over = x.phase === 'over' || !!x.over; if (x.over) x.phase = 'over';
+      x.askedCpu = !!x.askedCpu; x.msg = x.msg || '';
+      x.nextRank = Math.max(0, ...x.players.map(p => p.rank || 0)) + 1;
+      const okSeries = S => S && Array.isArray(S.rolls) && S.rolls.every(r => r && [1, 2, 3, 4, 5, 6, 12].includes(r.v)) && Number.isInteger(S.vpos) && Number.isInteger(S.start);
+      if (x.series && !(okSeries(x.series) && x.phase === 'roll' && x.series.p === x.turn)) x.series = null;
+      if (x.last && !okSeries(x.last)) x.last = null;
+      if (x.series == null) x.series = null; if (x.last == null) x.last = null;
+      if (!x.over && x.players[x.turn].rank != null && x.phase === 'roll') return 'it is the turn of a player who has finished';
+      x.v = 1; return null;
+    } catch (e) { return 'unreadable'; }
+  }
+
+  return { randomGame, clone, validate, COLORS, SNAKES, LADDERS, ZONE, LAST, EXTRA, rollValue, newGame, cur, canRoll, applyRoll, answer, next, strip, endGame };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

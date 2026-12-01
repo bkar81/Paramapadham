@@ -65,4 +65,12 @@ for (const mode of ['each', 'total']) {
     const ranks = g.players.map(q => q.rank).sort().join(); if (ranks !== '1,2,3,4') { fail++; console.log('FAIL ranks', ranks); break; }
   }
 }
+// ---- random start and file checks ----
+for (let s = 0; s < 500; s++) { const g = E.randomGame([{ name: 'A', color: 'gold' }, { name: 'B', color: 'blue' }, { name: 'C', color: 'red' }], { mode: 'each' });
+  if (g.players.some(q => E.SNAKES[q.pos] || E.LADDERS[q.pos] || q.pos > 127 || q.pos === 1 || q.rank)) { fail++; console.log('FAIL random start', g.players.map(q => q.pos)); break; } }
+pass++;
+{ const g = game('total', 50); rolls(g, [5]); const c = E.clone(g); ok(E.validate(c) === null && c.players[0].pos === 50, 'mid-turn save validates'); }
+{ const c = E.clone(game('each')); c.players[0].pos = 140; ok(E.validate(c) !== null, 'bad square rejected'); }
+{ const c = E.clone(game('each')); c.mode = 'x'; ok(E.validate(c) !== null, 'bad mode rejected'); }
+{ const c = E.clone(game('each')); c.players[1].color = 'gold'; ok(E.validate(c) !== null, 'duplicate colour rejected'); }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

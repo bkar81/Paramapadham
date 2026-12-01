@@ -1,0 +1,47 @@
+{
+ "app": "paramapadham",
+ "type": "save",
+ "version": 1,
+ "test": {
+  "title": "Test 7: the 1s-only zone",
+  "expect": "Gold is on 122. The 6 and 5 do not move it (roll again). The 1 and 1 move it to 124. The 5 that comes right after a 1 ends the turn at once.",
+  "rolls": [
+   6,
+   5,
+   1,
+   1,
+   5
+  ]
+ },
+ "savedAt": "2026-12-01T19:45:11.103Z",
+ "game": {
+  "v": 1,
+  "mode": "each",
+  "autoPass": true,
+  "players": [
+   {
+    "name": "Gold",
+    "color": "gold",
+    "auto": false,
+    "pos": 122,
+    "rank": null
+   },
+   {
+    "name": "Blue",
+    "color": "blue",
+    "auto": false,
+    "pos": 30,
+    "rank": null
+   }
+  ],
+  "turn": 0,
+  "phase": "roll",
+  "series": null,
+  "last": null,
+  "nextRank": 1,
+  "askedCpu": false,
+  "ask": null,
+  "over": false,
+  "msg": ""
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "app": "paramapadham",
+ "type": "save",
+ "version": 1,
+ "test": {
+  "title": "Test 5: 1, 1, 1, 3 from 120 (Move on final count)",
+  "expect": "The first two 1s reach 122 exactly, the third 1 counts in the 1s-only zone, so Gold moves once to 123. The 3 is shown as not used and ends the turn.",
+  "rolls": [
+   1,
+   1,
+   1,
+   3
+  ]
+ },
+ "savedAt": "2026-12-01T19:45:11.103Z",
+ "game": {
+  "v": 1,
+  "mode": "total",
+  "autoPass": true,
+  "players": [
+   {
+    "name": "Gold",
+    "color": "gold",
+    "auto": false,
+    "pos": 120,
+    "rank": null
+   },
+   {
+    "name": "Blue",
+    "color": "blue",
+    "auto": false,
+    "pos": 30,
+    "rank": null
+   }
+  ],
+  "turn": 0,
+  "phase": "roll",
+  "series": null,
+  "last": null,
+  "nextRank": 1,
+  "askedCpu": false,
+  "ask": null,
+  "over": false,
+  "msg": ""
+ }
+}

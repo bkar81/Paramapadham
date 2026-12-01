@@ -22,7 +22,23 @@ header{display:flex;align-items:center;gap:8px}
 .badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#5a2a10;border:1px solid var(--gold);color:var(--gold2);white-space:nowrap}
 .iconbtn{background:#00000033;border:1px solid #e9b75a66;color:var(--gold2);border-radius:12px;width:38px;height:38px;font-size:18px;display:grid;place-items:center;cursor:pointer;flex:none}
 #boardWrap{position:relative;width:min(100%,calc((100dvh - 320px) / var(--BR)));min-width:min(100%,300px);margin:0 auto;aspect-ratio:3298/3840;border-radius:8px;overflow:hidden;box-shadow:0 6px 22px #000c,0 0 0 2px #b8863b}
+#boardInner{position:relative;width:100%;aspect-ratio:3298/3840}
+#boardWrap.zoomed{overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+#boardWrap.zoomed #boardInner{width:200%}
 #boardImg{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#recDot{display:none;background:#b3261e;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:9px;animation:blink 1.2s infinite;white-space:nowrap}
+#recDot.on{display:inline-block}@keyframes blink{50%{opacity:.35}}
+#shield{position:fixed;inset:0;z-index:40;display:none}#shield.on{display:block}
+#rbar{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));z-index:45;display:none;justify-content:space-between;align-items:center;height:36px;pointer-events:none;color:#ffe4ad;font-weight:700;font-size:13px;white-space:nowrap}
+#rbar.on{display:flex}
+#rInfo,.rbtns{pointer-events:auto;display:flex;align-items:center;gap:6px;height:36px;background:#1d0d06f0;border:1px solid #e9b75a88;border-radius:12px;box-shadow:0 3px 12px #000a}
+#rInfo{padding:0 12px}.rbtns{padding:0 4px}
+#rbar button{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:9px;padding:4px 10px;height:28px;font-weight:800;font-size:13px;background:#7b5a3b;color:#fff;cursor:pointer}
+#rStop{background:#a3281c!important}
+body.replaying #app{padding-top:max(46px,env(safe-area-inset-top))}
+.hist p{margin:6px 0}
+.hist .src{font-size:12px;color:#7a5a3a;margin-top:12px}
+.testbadge{display:none;font-size:11px;font-weight:800;background:#2f6a8a;color:#fff;border-radius:9px;padding:2px 7px;white-space:nowrap}.testbadge.on{display:inline-block}
 #zoneGlow{position:absolute;pointer-events:none;background:linear-gradient(90deg,#ffd75a22,#ffd75a44,#ffd75a22);box-shadow:inset 0 0 0 2px #ffe08acc;animation:zg 2.4s ease-in-out infinite}
 @keyframes zg{50%{opacity:.45}}
 #layer{position:absolute;inset:0;pointer-events:none}
@@ -120,11 +136,13 @@ header{display:flex;align-items:center;gap:8px}
   <header>
     <img id="turnCoin" alt="">
     <div id="turnBox"><div id="turnName">பரமபதம்</div><div id="msg"></div></div>
+    <span id="recDot">● REC</span><span class="testbadge" id="testBadge"></span>
     <span class="badge" id="modeBadge"></span>
+    <button class="iconbtn" id="zoomBtn" title="Zoom board">🔍</button>
     <button class="iconbtn" id="soundBtn" title="Sound">🔊</button>
     <button class="iconbtn" id="menuBtn" title="Menu">☰</button>
   </header>
-  <div id="boardWrap"><img id="boardImg" alt="Paramapadham board"><div id="zoneGlow"></div><div id="layer"></div></div>
+  <div id="boardWrap"><div id="boardInner"><img id="boardImg" alt="Paramapadham board"><div id="zoneGlow"></div><div id="layer"></div></div></div>
   <div id="side">
     <div id="players"></div>
     <div id="strip"><div class="hd"><span id="stripWho">Rolls</span><span id="stripState"></span></div><div class="chips" id="chips"></div><div id="notes"></div></div>
@@ -146,9 +164,14 @@ header{display:flex;align-items:center;gap:8px}
   <label class="radio" id="rTotal"><input type="radio" name="mode" value="total"><div><b>Move on final count</b><small>All the rolls of a turn are added up and the coin moves once. Only the final square counts for snakes and ladders.</small></div></label>
   <div class="lock">🔒 This can't be changed after the game starts.</div>
   <label class="chk"><input type="checkbox" id="autoPassNew" checked> Auto-pass to next player</label>
+  <label class="chk"><input type="checkbox" id="recNew" style="accent-color:#b3261e"> ⏺ Record this game from the start</label>
   <button class="cbtn" id="startBtn">Start new game</button>
+  <button class="cbtn" id="randBtn" style="background:linear-gradient(#8b5a2b,#5e3a16)">🎲 Start random game</button>
   <button class="cbtn alt" id="resumeBtn" style="display:none">Continue saved game</button>
+  <button class="cbtn alt" id="loadBtn2">📂 Load saved game</button>
+  <button class="cbtn alt" id="playBtn2">▶ Play a recording</button>
   <button class="cbtn alt" id="rulesBtn2">How to play</button>
+  <button class="cbtn alt" id="phBtn2">📜 Paramapadham history</button>
 </div></div>
 
 <div class="overlay" id="menu"><div class="card">
@@ -158,6 +181,12 @@ header{display:flex;align-items:center;gap:8px}
   <button class="cbtn alt" id="mAuto">Auto-pass to next player: On</button>
   <button class="cbtn alt" id="mSound">🔊 Sound: On</button>
   <button class="cbtn alt" id="mRules">How to play</button>
+  <button class="cbtn alt" id="mPHist">📜 Paramapadham history</button>
+  <button class="cbtn alt" id="mHist">📜 Dhayakattai history</button>
+  <button class="cbtn alt" id="mSave">💾 Save game to file</button>
+  <button class="cbtn alt" id="mLoad">📂 Load saved game</button>
+  <button class="cbtn alt" id="mRec">⏺ Start recording</button>
+  <button class="cbtn alt" id="mPlay">▶ Play a recording</button>
   <button class="cbtn" id="mNew">New game</button>
   <button class="cbtn alt" id="mClose">Close</button>
 </div></div>
@@ -207,6 +236,54 @@ header{display:flex;align-items:center;gap:8px}
   <div style="font-size:22px;font-weight:800;margin:8px 0">Game saved</div>
   <div style="font-size:16px;line-height:1.5">Press your phone's <b>Back</b> button to close.<br>Tap anywhere to keep playing.</div>
 </div>
+
+<div class="overlay" id="phist"><div class="card hist">
+  <img class="hero" data-asset="board" style="height:120px;object-fit:cover;object-position:50% 2%">
+  <h2>Paramapadham history</h2>
+  <h3>A game of knowledge</h3>
+  <p>Long before it became the children's game "Snakes and Ladders", this was an Indian game with a lesson: life is a climb towards liberation. In the north it was called <b>Gyan Chaupar</b> ("the game of knowledge"), around Maharashtra <b>Mokshapat</b> or <b>Moksha Patam</b>, and in the south <b>Paramapada Sopanam</b> — "the steps to the highest abode". In Tamil homes it is simply <b>பரமபதம் (Paramapadham)</b>.</p>
+  <h3>Who made it?</h3>
+  <p>Nobody knows for certain. One popular account says it began about a thousand years ago with Jain monks, as a way to teach freedom from the bonds of passion. Hindu, Jain, Buddhist and even Sufi versions grew up, each with its own board, its own number of squares (72, 84, 100 or more) and its own placing of snakes and ladders.</p>
+  <h3>Ladders are virtues, snakes are vices</h3>
+  <p>On the old boards each square was named. A <b>ladder</b> started on a virtue — devotion (bhakti), truth, charity, compassion, faith — and lifted you up. A <b>snake</b>'s mouth sat on a vice — anger, greed, pride, lust, theft, bad company — and dragged you down. Many boards had more snakes than ladders, to show how hard the right path is. The dice stood for karma and fate.</p>
+  <h3>Paramapadham and Vaikuntha</h3>
+  <p>The last square is <b>Paramapadham</b> — Vaikuntha, the abode of Vishnu, which is why the top of the board shows Perumal with his consorts. Reaching it means moksha: release from the cycle of birth and death.</p>
+  <h3>Vaikunta Ekadasi</h3>
+  <p>In Tamil Nadu the game is tied to <b>Vaikunta Ekadasi</b> in the month of Margazhi, when the <b>Paramapada Vasal</b> — the gate of heaven — is opened in Vishnu temples such as Srirangam. Families fast and stay awake through the night, and playing Paramapadham with the brass dhayakattai is the traditional way to keep tired eyes open. Paper Paramapadham sheets and dhayakattai are still sold outside temples that day — and whoever wins jokes that God has accepted them for moksham!</p>
+  <h3>To England and back</h3>
+  <p>In the 1800s the game travelled to Victorian England as "Snakes and Ladders", with the Indian virtues and vices swapped for English morals, and later to America as "Chutes and Ladders".</p>
+  <p class="src">Sources: Wikipedia (Gyan chauper, Snakes and ladders, Vaikuntha Ekadashi); Indian Culture portal (Gyan Chaupar); LiveHistory India; Himalayan Academy; Asia Society; Mylapore Times; DT Next.</p>
+  <button class="cbtn" id="phClose">Close</button>
+</div></div>
+
+<div class="overlay" id="hist"><div class="card hist">
+  <h2>Dhayakattai history</h2>
+  <h3>The dice</h3>
+  <p>Each dhayakattai is a long four-sided bar, usually of brass, with punched ring-and-dot marks for 0, 1, 2 and 3 on its long faces. Families without brass dice threw six cowrie shells instead.</p>
+  <h3>Indus Valley — about 4,500 years ago</h3>
+  <p>Four-sided long dice, alongside cube dice, have been dug up at Indus Valley cities from the middle of the third millennium BCE. Many already carried the same ring-and-dot marks you see on dhayakattai today.</p>
+  <h3>The Rigveda</h3>
+  <p>India's oldest text speaks of dice carved from the wood of the Vibhitaka tree — dice games were part of life even then.</p>
+  <h3>The Mahabharata</h3>
+  <p>The most famous dice game of all: Shakuni, with Duryodhana, persuaded King Dhritarashtra to hold a game of dice, and Yudhishthira lost his kingdom, his brothers and finally himself. A popular legend says Shakuni's dice were magical and always showed the number he called. The scene is carved in stone at the Lepakshi temple.</p>
+  <h3>Keezhadi, Tamil Nadu</h3>
+  <p>In 2022, archaeologists at Keezhadi near Madurai found a small rectangular ivory die — about 4.5 cm long — marked with ring-and-dot signs for one, two, three and four on its four sides. Tamil literature calls such dice <b>pagadaikai</b>. The Keezhadi settlement goes back to around 200 BCE, the Sangam age.</p>
+  <h3>Today</h3>
+  <p>The same four-sided bars are still thrown in Tamil homes on brass, wooden or cloth boards, and the calls — <i>dhayam, eeranju, moovaaru, iru pannandu</i> — are kept alive by memory alone.</p>
+  <p class="src">Sources: Wikipedia (Dayakattai, Long dice, Shakuni); Harappa.com; Keezhadi excavation reports (Deccan Herald, DT Next, Arkeonews).</p>
+  <button class="cbtn" id="hClose">Close</button>
+</div></div>
+
+<div class="overlay" id="confO"><div class="card" style="text-align:center">
+  <h2 id="confT"></h2>
+  <p id="confP" style="white-space:pre-line;text-align:left"></p>
+  <button class="cbtn" id="confOk">OK</button>
+  <button class="cbtn alt" id="confNo">Cancel</button>
+</div></div>
+
+<input type="file" id="fileIn" accept=".json,application/json,text/plain" style="display:none">
+<div id="shield"></div>
+<div id="rbar"><span id="rInfo">▶ Replay</span><span class="rbtns"><button id="rPause" aria-label="Pause"></button><button id="rStop"><svg viewBox="0 0 20 20" width="14" height="14"><rect x="3" y="3" width="14" height="14" rx="2" fill="#fff"/></svg> Stop</button></span></div>
 
 <div id="toast"></div>
 
@@ -380,9 +457,20 @@ function setXY(el, s) { el.style.left = s.x + '%'; el.style.top = s.y + '%'; el.
 function anim(el, kf, opt) { return new Promise(res => { const an = el.animate(kf, { fill: 'forwards', ...opt }); an.onfinish = () => { res(an); }; }); }
 async function glide(el, pts, dur, easing = 'linear') {           // move along points (percent coords), commit at the end
   const kf = pts.map(p => ({ left: p.x + '%', top: p.y + '%' }));
+  follow(pts[pts.length - 1]);
   const an = await anim(el, kf, { duration: dur, easing });
   setXY(el, pts[pts.length - 1]); an.cancel();
 }
+// when the board is zoomed, keep the moving coin in view
+function follow(pt, force) {
+  const w = $('boardWrap'); if (!w.classList.contains('zoomed')) return;
+  const inn = $('boardInner'), x = pt.x / 100 * inn.offsetWidth, y = pt.y / 100 * inn.offsetHeight;
+  const vx = x - w.scrollLeft, vy = y - w.scrollTop;
+  if (force || vx < w.clientWidth * .22 || vx > w.clientWidth * .78 || vy < w.clientHeight * .22 || vy > w.clientHeight * .78)
+    w.scrollTo({ left: x - w.clientWidth / 2, top: y - w.clientHeight / 2, behavior: force ? 'auto' : 'smooth' });
+}
+$('zoomBtn').onclick = () => { const w = $('boardWrap'); w.classList.toggle('zoomed'); $('zoomBtn').textContent = w.classList.contains('zoomed') ? '🔎' : '🔍';
+  if (g && ui.els.length) { const el = ui.els[ui.busy ? ui.actor : g.turn]; requestAnimationFrame(() => follow({ x: el._x, y: el._y - 3 }, true)); } };
 async function hopTo(i, n) {
   const el = ui.els[i], a = { x: el._x, y: el._y }, b = spot(n);
   const mid = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - 2.4 };
@@ -470,7 +558,7 @@ function refresh() {
   $('turnName').textContent = g.over ? 'Game over' : (p.auto ? '🤖 ' : '') + p.name;
   $('modeBadge').textContent = g.mode === 'each' ? 'Each roll' : 'Final count';
   $('msg').textContent = message();
-  const canR = !ui.busy && E.canRoll(g) && !E.cur(g).auto && !overlayOpen();
+  const canR = !ui.busy && !ui.replay && E.canRoll(g) && !E.cur(g).auto && !overlayOpen();
   $('rollBtn').disabled = !canR;
   $('rollBtn').textContent = g.series ? 'Roll again' : 'Roll';
   $('nextBtn').classList.toggle('show', g.phase === 'next' && !ui.busy);
@@ -506,6 +594,7 @@ function message() {
   const p = E.cur(g), pre = ui.note ? (ui.noteBy !== g.turn && !ui.busy ? g.players[ui.noteBy].name + ': ' : '') + ui.note + ' · ' : '';
   if (g.over) return 'Tap ☰ for a new game';
   if (ui.busy) return ui.note || '';
+  if (ui.replay) return '▶ Replaying the recording…';
   if (g.phase === 'next') return pre + 'Turn over — tap Next ➜';
   if (g.phase === 'ask') return '';
   if (g.series) return pre + (g.msg || 'Roll again');
@@ -518,14 +607,22 @@ const overlayOpen = () => !!document.querySelector('.overlay.show');
 function closeOverlays() { document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show')); }
 
 // ---------------- turn flow ----------------
-async function doRoll() {
-  if (!g || ui.busy || !E.canRoll(g)) return;
+const FACES = { 1: [1, 0], 2: [1, 1], 3: [2, 1], 4: [2, 2], 5: [3, 2], 6: [3, 3], 12: [0, 0] };
+function forcedRoll() {                               // test scenarios can set the next dice values
+  if (!ui.forced || !ui.forced.length) return null;
+  const v = ui.forced.shift(); testBadge(); const f = FACES[v] || FACES[2]; return { a: f[0], b: f[1], v: FACES[v] ? v : 2 };
+}
+function testBadge() { const n = ui.forced ? ui.forced.length : 0; $('testBadge').textContent = `🧪 ${n}`; $('testBadge').title = `${n} test dice values left`; $('testBadge').classList.toggle('on', n > 0); }
+async function doRoll(given) {
+  if (!g || ui.busy || !E.canRoll(g)) return false;
+  if (ui.replay && !given) return false;
   ac(); ui.actor = ui.noteBy = g.turn; ui.busy = true; ui.note = ''; $('rollVal').textContent = ''; refresh();
-  const r = E.rollValue();
+  const r = given || forcedRoll() || E.rollValue();
   await animateDice(r.a, r.b);
   $('rollVal').textContent = r.v;
   const turnBefore = g.turn, seriesWasLive = !!g.series;
   const ev = E.applyRoll(g, r);
+  recEv({ k: 'roll', a: r.a, b: r.b, v: r.v });
   if (g.mode === 'total' && g.series) ui.note = `${r.v} — roll again`;
   refresh();
   await play(ev);
@@ -533,15 +630,17 @@ async function doRoll() {
   ui.lastTurn = turnBefore;
   ui.busy = false; save(); layout(); refresh();
   afterStep();
+  return true;
 }
 function afterStep() {
+  if (ui.replay) return;
   if (g.phase === 'ask') return showAsk();
   if (g.over) return showWin();
   aiKick();
 }
 function aiKick() {
   clearTimeout(aiKick.h);
-  aiKick.h = setTimeout(() => { if (g && !ui.busy && !overlayOpen() && g.phase === 'roll' && E.cur(g).auto) doRoll(); }, 700);
+  aiKick.h = setTimeout(() => { if (g && !ui.busy && !ui.replay && !overlayOpen() && g.phase === 'roll' && E.cur(g).auto) doRoll(); }, 700);
 }
 function showAsk() {
   const left = g.players.filter(q => q.rank == null), names = left.map(q => q.name).join(', ');
@@ -550,8 +649,8 @@ function showAsk() {
   else { $('askT').textContent = '🤖 Only computers are left'; $('askP').innerHTML = `All the real players have finished. Only the computer players (<b>${esc(names)}</b>) are left. Do you want to watch the computers play?`; $('askYes').textContent = 'Watch them play'; }
   $('askO').classList.add('show');
 }
-$('askYes').onclick = () => { $('askO').classList.remove('show'); E.answer(g, true); save(); layout(); refresh(); afterStep(); };
-$('askNo').onclick = () => { $('askO').classList.remove('show'); E.answer(g, false); save(); refresh(); showWin(); };
+$('askYes').onclick = () => { $('askO').classList.remove('show'); E.answer(g, true); recEv({ k: 'answer', yes: true }); save(); layout(); refresh(); afterStep(); };
+$('askNo').onclick = () => { $('askO').classList.remove('show'); E.answer(g, false); recEv({ k: 'answer', yes: false }); save(); refresh(); showWin(); };
 function showWin() {
   const r = $('ranks'); r.innerHTML = '';
   [...g.players].sort((a, b) => (a.rank || 99) - (b.rank || 99) || b.pos - a.pos).forEach(q => {
@@ -560,9 +659,9 @@ function showWin() {
 }
 $('winNew').onclick = () => { $('winO').classList.remove('show'); openSetup(); };
 $('winClose').onclick = () => $('winO').classList.remove('show');
-$('rollBtn').onclick = doRoll;
+$('rollBtn').onclick = () => doRoll();
 tray.addEventListener('click', () => { if (g && !E.cur(g).auto) doRoll(); });
-$('nextBtn').onclick = () => { if (g && E.next(g)) { ui.note = ''; save(); layout(); refresh(); aiKick(); } };
+$('nextBtn').onclick = () => { if (g && !ui.replay && E.next(g)) { recEv({ k: 'next' }); ui.note = ''; save(); layout(); refresh(); aiKick(); } };
 
 // ---------------- menu & settings ----------------
 function soundLabel() { $('soundBtn').textContent = ui.sound ? '🔊' : '🔇'; $('mSound').textContent = (ui.sound ? '🔊' : '🔇') + ' Sound: ' + (ui.sound ? 'On' : 'Off'); }
@@ -570,7 +669,7 @@ function toggleSound() { ui.sound = !ui.sound; try { localStorage.setItem('pp_so
 $('soundBtn').onclick = toggleSound; $('mSound').onclick = toggleSound;
 $('menuBtn').onclick = () => { refresh(); $('menu').classList.add('show'); };
 $('mClose').onclick = () => { $('menu').classList.remove('show'); refresh(); aiKick(); };
-$('mAuto').onclick = () => { g.autoPass = !g.autoPass; if (g.autoPass && g.phase === 'next') E.next(g); save(); layout(); refresh(); };
+$('mAuto').onclick = () => { if (!g) return; g.autoPass = !g.autoPass; recEv({ k: 'autoPass', on: g.autoPass }); if (g.autoPass && g.phase === 'next') E.next(g); save(); layout(); refresh(); };
 $('mNew').onclick = () => { $('menu').classList.remove('show'); openSetup(); };
 let rulesFrom = null;
 function openRules(from) { rulesFrom = from; document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show')); $('rules').classList.add('show'); $('rules').querySelector('.card').scrollTop = 0; }
@@ -593,20 +692,133 @@ function openSetup() {
   closeOverlays(); $('setup').classList.add('show');
 }
 document.querySelectorAll('input[name=mode]').forEach(r => r.onchange = () => { ['rEach', 'rTotal'].forEach(id => $(id).classList.toggle('s', $(id).querySelector('input').checked)); });
-function startGame() {
+function startGame(random) {
   const chosen = [...document.querySelectorAll('#seats input[data-k]')].filter(c => c.checked).map(c => +c.dataset.k);
   if (chosen.length < 2) { toast('Choose at least 2 players'); return; }
   const names = E.COLORS.map((c, k) => (document.querySelector(`#seats input[data-n="${k}"]`).value.trim() || NAMES[c]));
   const autos = E.COLORS.map((c, k) => document.querySelector(`#seats input[data-a="${k}"]`).checked);
   try { localStorage.setItem('pp_names', JSON.stringify(names)); localStorage.setItem('pp_auto', JSON.stringify(autos)); localStorage.setItem('pp_on', JSON.stringify(E.COLORS.map((c, k) => chosen.includes(k)))); } catch (e) {}
   const mode = document.querySelector('input[name=mode]:checked').value;
-  g = E.newGame(chosen.map(k => ({ name: names[k], color: E.COLORS[k], auto: autos[k] })), { mode, autoPass: $('autoPassNew').checked });
-  ac(); ui.note = ''; ui.lastTurn = 0; $('setup').classList.remove('show'); $('rollVal').textContent = '';
-  buildCoins(); save(); refresh(); aiKick();
+  const seats = chosen.map(k => ({ name: names[k], color: E.COLORS[k], auto: autos[k] })), opt = { mode, autoPass: $('autoPassNew').checked };
+  stopRecording();
+  g = random ? E.randomGame(seats, opt) : E.newGame(seats, opt);
+  ac(); ui.note = ''; ui.lastTurn = g.turn; ui.forced = null; testBadge(); $('setup').classList.remove('show'); $('rollVal').textContent = '';
+  buildCoins(); save(); refresh();
+  if (random) toast('🎲 Random start — everyone is somewhere on the board already');
+  if ($('recNew').checked) startRecording();
+  aiKick();
 }
-$('startBtn').onclick = startGame;
+$('startBtn').onclick = () => startGame(false);
+$('randBtn').onclick = () => startGame(true);
 $('resumeBtn').onclick = () => { try { g = JSON.parse(localStorage.getItem('pp_save')); } catch (e) { g = null; } if (!g) return;
+  if (E.validate(g)) { toast('The saved game could not be read'); g = null; return; }
   $('setup').classList.remove('show'); ac(); ui.lastTurn = g.turn; buildCoins(); refresh(); afterStep(); };
+
+// ---------------- history pages ----------------
+let infoFrom = null;
+function openInfo(id, from) { infoFrom = from; closeOverlays(); $(id).classList.add('show'); $(id).querySelector('.card').scrollTop = 0; }
+function closeInfo(id) { $(id).classList.remove('show'); if (infoFrom === 'setup') $('setup').classList.add('show'); else if (infoFrom === 'menu') $('menu').classList.add('show'); else { refresh(); aiKick(); } }
+$('mPHist').onclick = () => openInfo('phist', 'menu'); $('phBtn2').onclick = () => openInfo('phist', 'setup'); $('phClose').onclick = () => closeInfo('phist');
+$('mHist').onclick = () => openInfo('hist', 'menu'); $('hClose').onclick = () => closeInfo('hist');
+
+// ---------------- save / load / record / replay ----------------
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}`; };
+function downloadJSON(obj, name) {
+  const blob = new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+let pick = null;
+$('fileIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !pick) return;
+  const r = new FileReader(); r.onload = () => { let d = null; try { d = JSON.parse(r.result); } catch (er) {} pick(d); }; r.readAsText(f); };
+function chooseFile(cb) { pick = cb; $('fileIn').click(); }
+const inProgress = () => g && !g.over && g.players.some(p => p.pos > 0);
+function confirmBox(title, msg, ok = 'OK', cancel = 'Cancel') {
+  return new Promise(res => { $('confT').textContent = title; $('confP').textContent = msg; $('confOk').textContent = ok;
+    $('confNo').textContent = cancel || ''; $('confNo').style.display = cancel ? 'block' : 'none'; $('confO').classList.add('show');
+    const done = v => { $('confO').classList.remove('show'); $('confOk').onclick = $('confNo').onclick = null; res(v); };
+    $('confOk').onclick = () => done(true); $('confNo').onclick = () => done(false); });
+}
+// save to file
+$('mSave').onclick = () => { if (!g) return; downloadJSON({ app: 'paramapadham', type: 'save', version: 1, savedAt: new Date().toISOString(), game: E.clone(g) }, `paramapadham-${stamp()}.json`); toast('Game saved to your Downloads'); };
+// load from file
+function loadFlow() {
+  const fromSetup = $('setup').classList.contains('show');
+  chooseFile(async d => {
+    if (!d || d.app !== 'paramapadham') { toast('That is not a Paramapadham file'); return; }
+    if (d.type === 'recording') { toast('That file is a recording — use "Play a recording"'); return; }
+    const x = d.game, err = E.validate(x); if (err) { toast('Cannot load: ' + err, 4000); return; }
+    if (inProgress() && !fromSetup && !(await confirmBox('Load saved game?', 'This will replace the current game.', 'Load saved game'))) return;
+    stopRecording(true); closeOverlays();
+    g = x; ui.note = ''; ui.lastTurn = g.turn; ui.forced = d.test && Array.isArray(d.test.rolls) ? d.test.rolls.slice() : null; testBadge();
+    $('rollVal').textContent = ''; ac(); buildCoins(); save(); refresh();
+    if (d.test) {
+      await confirmBox('🧪 ' + d.test.title, d.test.expect + (ui.forced && ui.forced.length ? `\n\nThe dice will show: ${ui.forced.join(', ')} (then random).` : ''), 'Start test', null);
+      refresh(); afterStep();
+    } else { toast('Saved game loaded — carry on!'); afterStep(); }
+  });
+}
+$('mLoad').onclick = loadFlow; $('loadBtn2').onclick = loadFlow;
+
+// recording (kept in the browser until it is stopped, so closing the app does not lose it)
+ui.rec = null; try { ui.rec = JSON.parse(localStorage.getItem('pp_rec') || 'null'); } catch (e) {}
+function persistRec() { try { ui.rec ? localStorage.setItem('pp_rec', JSON.stringify(ui.rec)) : localStorage.removeItem('pp_rec'); } catch (e) {} }
+function recLabel() { $('mRec').textContent = ui.rec ? `⏹ Stop recording & save (${ui.rec.events.length} steps)` : '⏺ Start recording'; $('recDot').classList.toggle('on', !!ui.rec && !ui.replay); }
+function startRecording() { if (!g) return; ui.rec = { startedAt: new Date().toISOString(), start: E.clone(g), events: [] }; persistRec(); recLabel(); toast('⏺ Recording started'); }
+function stopRecording(silent) {
+  if (!ui.rec) return; const r = ui.rec; ui.rec = null; persistRec(); recLabel();
+  if (!r.events.length) { if (!silent) toast('Nothing was recorded'); return; }
+  downloadJSON({ app: 'paramapadham', type: 'recording', version: 1, recordedAt: r.startedAt, steps: r.events.length, start: r.start, events: r.events }, `paramapadham-recording-${stamp()}.json`);
+  toast(`Recording saved to Downloads (${r.events.length} steps)`);
+}
+function recEv(e) { if (!ui.rec || ui.replay) return; ui.rec.events.push(e); persistRec(); recLabel(); if (g.over) setTimeout(() => stopRecording(), 1500); }
+$('mRec').onclick = () => { if (ui.rec) stopRecording(); else startRecording(); $('menu').classList.remove('show'); refresh(); aiKick(); };
+recLabel();
+
+// replay
+const R = { paused: false, stop: false };
+const ICON_PAUSE = '<svg viewBox="0 0 20 20" width="16" height="16"><rect x="4" y="3" width="4" height="14" rx="1" fill="#ffe4ad"/><rect x="12" y="3" width="4" height="14" rx="1" fill="#ffe4ad"/></svg>', ICON_PLAY = '<svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 3 L17 10 L5 17 Z" fill="#ffe4ad"/></svg>';
+function setPauseIcon() { $('rPause').innerHTML = R.paused ? ICON_PLAY : ICON_PAUSE; $('rPause').setAttribute('aria-label', R.paused ? 'Play' : 'Pause'); }
+$('rPause').onclick = () => { R.paused = !R.paused; setPauseIcon(); };
+$('rStop').onclick = () => { R.stop = true; R.paused = false; toast('Replay stopped — the game stays at this point'); };
+function playFlow() {
+  const fromSetup = $('setup').classList.contains('show');
+  chooseFile(async d => {
+    if (!d || d.app !== 'paramapadham') { toast('That is not a Paramapadham file'); return; }
+    if (d.type !== 'recording' || !Array.isArray(d.events)) { toast('That file is a saved game — use "Load saved game"'); return; }
+    const err = E.validate(d.start); if (err) { toast('Cannot play: ' + err, 4000); return; }
+    if (inProgress() && !fromSetup && !(await confirmBox('Play the recording?', 'Playing the recording will replace the current game.', 'Play recording'))) return;
+    stopRecording(true); closeOverlays(); ac(); playRecording(d);
+  });
+}
+$('mPlay').onclick = playFlow; $('playBtn2').onclick = playFlow;
+async function playRecording(d) {
+  clearTimeout(aiKick.h);
+  g = d.start; ui.note = ''; ui.lastTurn = g.turn; ui.forced = null; testBadge(); $('rollVal').textContent = '';
+  ui.replay = true; R.paused = false; R.stop = false;
+  $('shield').classList.add('on'); $('rbar').classList.add('on'); document.body.classList.add('replaying');
+  setPauseIcon(); recLabel(); buildCoins(); refresh(); setTimeout(() => { buildDice(); layout(); }, 60);
+  await sleep(900);
+  const n = d.events.length; let ok = true;
+  for (let i = 0; i < n; i++) {
+    while (R.paused && !R.stop) await sleep(100);
+    if (R.stop) break;
+    $('rInfo').textContent = `▶ Replay ${i + 1} / ${n}`;
+    if (!(await replayStep(d.events[i]))) { ok = false; toast(`Recording stopped at step ${i + 1}: it does not match the game`, 5000); break; }
+    await sleep(500);
+  }
+  ui.replay = false; $('shield').classList.remove('on'); $('rbar').classList.remove('on'); document.body.classList.remove('replaying');
+  setTimeout(() => { buildDice(); layout(); }, 60); recLabel(); save(); refresh();
+  if (ok && !R.stop) { toast('Replay finished — you can carry on playing from here'); if (g.over) setTimeout(showWin, 600); else setTimeout(afterStep, 600); }
+  else afterStep();
+}
+async function replayStep(e) {
+  if (e.k === 'roll') { if (!E.canRoll(g) || !FACES[e.v]) return false; return await doRoll({ a: e.a, b: e.b, v: e.v }); }
+  if (e.k === 'next') { const okk = E.next(g); ui.note = ''; layout(); refresh(); return okk; }
+  if (e.k === 'answer') { if (g.phase !== 'ask') return false; toast(e.yes ? '✔ Carry on playing' : '✖ Game ended', 1400); E.answer(g, !!e.yes); layout(); refresh(); return true; }
+  if (e.k === 'autoPass') { g.autoPass = !!e.on; if (g.autoPass && g.phase === 'next') E.next(g); toast('Auto-pass ' + (g.autoPass ? 'on' : 'off'), 1200); layout(); refresh(); return true; }
+  return false;
+}
 
 window.addEventListener('resize', () => { buildDice(); if (g) layout(); });
 
@@ -652,6 +864,10 @@ window.addEventListener('popstate', () => {
   if (leaving) return;
   if (shown('exitO')) return;                                  // second back while asking: let the app close
   if (shown('askO')) { armBack(); return; }                    // a question must be answered with the buttons
+  if (shown('confO')) { if ($('confNo').style.display !== 'none') $('confNo').click(); else $('confOk').click(); armBack(); return; }
+  if (shown('phist')) { closeInfo('phist'); armBack(); return; }
+  if (shown('hist')) { closeInfo('hist'); armBack(); return; }
+  if (ui.replay && !R.paused) { R.paused = true; setPauseIcon(); }
   if (shown('rules')) { $('rulesClose').click(); armBack(); return; }
   const top = ['winO', 'menu'].find(shown);
   if (top) { $(top).classList.remove('show'); refresh(); aiKick(); armBack(); return; }

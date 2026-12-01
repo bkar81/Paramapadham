@@ -1,0 +1,44 @@
+{
+ "app": "paramapadham",
+ "type": "save",
+ "version": 1,
+ "test": {
+  "title": "Test 4: the snake on 121",
+  "expect": "Gold is on 120 and rolls a 1: it lands on 121, the snake, and slides to 100. The 1 gives another roll; the 2 takes Gold to 102 and ends the turn.",
+  "rolls": [
+   1,
+   2
+  ]
+ },
+ "savedAt": "2026-12-01T19:45:11.103Z",
+ "game": {
+  "v": 1,
+  "mode": "each",
+  "autoPass": true,
+  "players": [
+   {
+    "name": "Gold",
+    "color": "gold",
+    "auto": false,
+    "pos": 120,
+    "rank": null
+   },
+   {
+    "name": "Blue",
+    "color": "blue",
+    "auto": false,
+    "pos": 30,
+    "rank": null
+   }
+  ],
+  "turn": 0,
+  "phase": "roll",
+  "series": null,
+  "last": null,
+  "nextRank": 1,
+  "askedCpu": false,
+  "ask": null,
+  "over": false,
+  "msg": ""
+ }
+}

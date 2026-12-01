@@ -1,0 +1,51 @@
+{
+ "app": "paramapadham",
+ "type": "save",
+ "version": 1,
+ "test": {
+  "title": "Test 8: one player left",
+  "expect": "Gold rolls 1 and reaches 132 — 1st. Blue rolls 1 and reaches 132 — 2nd. Then the game asks whether to continue for Red, the last player.",
+  "rolls": [
+   1,
+   1
+  ]
+ },
+ "savedAt": "2026-12-01T19:45:11.103Z",
+ "game": {
+  "v": 1,
+  "mode": "each",
+  "autoPass": true,
+  "players": [
+   {
+    "name": "Gold",
+    "color": "gold",
+    "auto": false,
+    "pos": 131,
+    "rank": null
+   },
+   {
+    "name": "Blue",
+    "color": "blue",
+    "auto": false,
+    "pos": 131,
+    "rank": null
+   },
+   {
+    "name": "Red",
+    "color": "red",
+    "auto": false,
+    "pos": 50,
+    "rank": null
+   }
+  ],
+  "turn": 0,
+  "phase": "roll",
+  "series": null,
+  "last": null,
+  "nextRank": 1,
+  "askedCpu": false,
+  "ask": null,
+  "over": false,
+  "msg": ""
+ }
+}

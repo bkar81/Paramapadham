@@ -1,0 +1,46 @@
+{
+ "app": "paramapadham",
+ "type": "save",
+ "version": 1,
+ "test": {
+  "title": "Test 1: entering the board",
+  "expect": "Gold is waiting. The 6 is not used (needs a 1 first), the 1 puts Gold on square 1, then 5 and 3 take it to 6 and then 9. The 3 ends the turn.",
+  "rolls": [
+   6,
+   1,
+   5,
+   3
+  ]
+ },
+ "savedAt": "2026-12-01T19:45:11.094Z",
+ "game": {
+  "v": 1,
+  "mode": "each",
+  "autoPass": true,
+  "players": [
+   {
+    "name": "Gold",
+    "color": "gold",
+    "auto": false,
+    "pos": 0,
+    "rank": null
+   },
+   {
+    "name": "Blue",
+    "color": "blue",
+    "auto": false,
+    "pos": 30,
+    "rank": null
+   }
+  ],
+  "turn": 0,
+  "phase": "roll",
+  "series": null,
+  "last": null,
+  "nextRank": 1,
+  "askedCpu": false,
+  "ask": null,
+  "over": false,
+  "msg": ""
+ }
+}
