@@ -45,10 +45,18 @@ body.replaying #app{padding-top:max(46px,env(safe-area-inset-top))}
 @keyframes zg{50%{opacity:.45}}
 #layer{position:absolute;inset:0;pointer-events:none}
 .coin{position:absolute;height:5.6%;transform:translate(-50%,-100%);z-index:5;transition:none}
-.coin::before{content:"";position:absolute;left:50%;bottom:-7%;width:125%;height:24%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#000d,#0008 55%,#0000);z-index:-1}
-.coin img{display:block;height:100%;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 0 1px #2a1003) drop-shadow(0 0 1.5px #2a1003) drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fffc) drop-shadow(0 3px 5px #000)}
-.coin.cur img{filter:drop-shadow(0 0 1px #2a1003) drop-shadow(0 0 1.5px #2a1003) drop-shadow(0 0 2.5px #fff) drop-shadow(0 0 7px #fff6b0) drop-shadow(0 0 12px #ffd24a)}
-.coin .face{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:min(4.2vw,22px);line-height:1;pointer-events:none;opacity:0;transition:opacity .2s}
+.coin .cimg{position:relative;display:block;height:100%;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 0 .6px #1a0802) drop-shadow(0 1px 1px #0007)}
+/* cast shadow: the coin's own silhouette laid on the board, light from the top-left */
+.coin .csh{position:absolute;left:0;bottom:0;height:100%;width:auto;transform-origin:50% 100%;pointer-events:none;filter:brightness(0) blur(1.6px);opacity:.42;transform:translate(2%,1%) skewX(-48deg) scaleY(.40)}
+.coin .csh2{filter:brightness(0) blur(4px);opacity:.22;transform:translate(10%,2%) skewX(-56deg) scaleY(.48)}
+/* contact shadow where the base touches the board */
+.coin::after{content:"";position:absolute;left:50%;bottom:-4%;width:96%;height:13%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#000b,#0006 60%,#0000);z-index:0;pointer-events:none}
+.coin .cimg{z-index:2}
+/* whose turn: a soft golden glow on the board under the coin */
+.coin .cring{position:absolute;left:50%;bottom:-13%;width:165%;height:36%;transform:translateX(-50%);border-radius:50%;border:2px solid #ffe489;background:#ffd24a40;box-shadow:0 0 6px 2px #ffc93ccc,inset 0 0 5px #ffd24a;opacity:0;pointer-events:none;z-index:0}
+.coin.cur .cring{opacity:1;animation:cring 1.6s ease-in-out infinite}
+@keyframes cring{50%{opacity:.55;transform:translateX(-50%) scale(.88)}}
+.coin .face{position:absolute;z-index:3;left:50%;top:38%;transform:translate(-50%,-50%);font-size:min(4.2vw,22px);line-height:1;pointer-events:none;opacity:0;transition:opacity .2s}
 .coin .face.on{opacity:1}
 .coin.moving{z-index:9}
 .bubble{position:absolute;transform:translate(-50%,-100%);background:linear-gradient(#fff6c8,#ffd24a);color:#5a2a00;border:2px solid #fff;border-radius:14px;padding:4px 10px;font-weight:900;font-size:clamp(12px,3.4vw,16px);box-shadow:0 4px 12px #0008;white-space:nowrap;z-index:12;pointer-events:none}
@@ -454,7 +462,7 @@ const layer = $('layer');
 function buildCoins() {
   layer.innerHTML = ''; ui.els = []; ui.focusTurn = -1; ui.hold = false; clearTimeout(ui.holdT); ui.disp = g.players.map(p => p.pos);
   g.players.forEach((p, i) => { const d = document.createElement('div'); d.className = 'coin';
-    d.innerHTML = `<img src="${A['coin_' + p.color]}" alt=""><span class="face"></span>`; layer.appendChild(d); ui.els.push(d); });
+    d.innerHTML = `<span class="cring"></span><img class="csh csh2" src="${A['coin_' + p.color]}" alt=""><img class="csh" src="${A['coin_' + p.color]}" alt=""><img class="cimg" src="${A['coin_' + p.color]}" alt=""><span class="face"></span>`; layer.appendChild(d); ui.els.push(d); });
   layout();
 }
 function seatOf(i) { return E.COLORS.indexOf(g.players[i].color); }
@@ -512,7 +520,7 @@ function particles(n, list, count = 12, spread = 9, dur = 1100) {
   }
 }
 async function climb(i, from, to) {
-  const el = ui.els[i], img = el.querySelector('img');
+  const el = ui.els[i], img = el.querySelector('.cimg');
   const a = { x: el._x, y: el._y }, b = spot(to);
   const steps = Math.max(5, Math.round(Math.hypot(b.x - a.x, (b.y - a.y) * 1.16) / 3));
   face(i, '😄'); sLadder(); bubble(to, `🪜 Ladder! ${from} → ${to}`);
@@ -526,7 +534,7 @@ async function climb(i, from, to) {
   await sleep(450); face(i, '');
 }
 async function slide(i, from, to) {
-  const el = ui.els[i], img = el.querySelector('img'), h = center(from);
+  const el = ui.els[i], img = el.querySelector('.cimg'), h = center(from);
   bubble(from, `🐍 Snake! ${from} → ${to}`, true);
   const ring = document.createElement('div'); ring.className = 'ring'; ring.style.left = h.x + '%'; ring.style.top = h.y + '%'; layer.appendChild(ring);
   ring.animate([{ transform: 'translate(-50%,-50%) scale(1.4)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.9)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(.5)', opacity: 0 }], { duration: 600, fill: 'forwards' }).onfinish = () => ring.remove();
@@ -545,7 +553,7 @@ async function slide(i, from, to) {
   await sleep(900); face(i, '');
 }
 async function wasted(i, from, to) {
-  const el = ui.els[i], img = el.querySelector('img'), c = { x: el._x, y: el._y };
+  const el = ui.els[i], img = el.querySelector('.cimg'), c = { x: el._x, y: el._y };
   face(i, '🙈'); sWaste();
   bubble(from || 1, to ? `💨 Round wasted! Back to ${to}` : '💨 Round wasted! Back off the board', true);
   await anim(img, [{ transform: 'rotate(0)' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(16deg)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(12deg)' }, { transform: 'rotate(0)' }], { duration: 650 }).then(an => an.cancel());
