@@ -152,6 +152,7 @@ header{display:flex;align-items:center;gap:8px}
 <div class="overlay" id="menu"><div class="card">
   <h2>பரமபதம்</h2>
   <p style="text-align:center;margin:0" id="menuMode"></p>
+  <button class="cbtn alt" id="mFull">⛶ Full screen: On</button>
   <button class="cbtn alt" id="mAuto">Auto-pass to next player: On</button>
   <button class="cbtn alt" id="mSound">🔊 Sound: On</button>
   <button class="cbtn alt" id="mRules">How to play</button>
@@ -191,6 +192,19 @@ header{display:flex;align-items:center;gap:8px}
   <button class="cbtn" id="winNew">New game</button>
   <button class="cbtn alt" id="winClose">Look at the board</button>
 </div></div>
+
+<div class="overlay" id="exitO"><div class="card">
+  <h2>Leave the game?</h2>
+  <p style="text-align:center">Your game is saved — tap <b>Continue saved game</b> next time to carry on.</p>
+  <button class="cbtn" id="exStay">Stay</button>
+  <button class="cbtn alt" id="exLeave">Leave</button>
+</div></div>
+
+<div class="overlay" id="byeO" style="flex-direction:column;text-align:center;color:#ffe4ad">
+  <div style="font-size:48px">👋</div>
+  <div style="font-size:22px;font-weight:800;margin:8px 0">Game saved</div>
+  <div style="font-size:16px;line-height:1.5">Press your phone's <b>Back</b> button to close.<br>Tap anywhere to keep playing.</div>
+</div>
 
 <div id="toast"></div>
 
@@ -712,6 +726,64 @@ $('resumeBtn').onclick = () => { try { g = JSON.parse(localStorage.getItem('pp_s
   $('setup').classList.remove('show'); ac(); ui.lastTurn = g.turn; buildCoins(); refresh(); afterStep(); };
 
 window.addEventListener('resize', () => { buildDice(); if (g) layout(); });
+
+// ---------------- full screen + keep screen awake (as in Dhayam) ----------------
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+const fsAvail = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const appFull = () => matchMedia('(display-mode: fullscreen)').matches;
+let fullPref = true; try { fullPref = localStorage.getItem('pp_full') !== '0'; } catch (e) {}   // on by default
+function fullLabel() { $('mFull').textContent = '⛶ Full screen: ' + (fullPref ? 'On' : 'Off'); }
+function enterFull() { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (!f) return Promise.reject(); try { return Promise.resolve(f.call(d, { navigationUI: 'hide' })); } catch (e) { return Promise.reject(e); } }
+function exitFull() { const f = document.exitFullscreen || document.webkitExitFullscreen; if (f && fsEl()) f.call(document); }
+$('mFull').onclick = () => {
+  fullPref = !fullPref;
+  if (fullPref) { if (!fsAvail()) toast('This browser cannot go full screen'); else enterFull().catch(() => {}); }
+  else { exitFull(); toast(appFull() ? 'Full screen off (the installed app may still hide the status bar)' : 'Full screen off'); }
+  try { localStorage.setItem('pp_full', fullPref ? '1' : '0'); } catch (e) {}
+  fullLabel();
+};
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fullLabel(); setTimeout(() => { buildDice(); if (g) layout(); }, 120); }));
+// browsers allow full screen only after a tap, so it is re-entered on the first tap when the bars have come back
+const tallest = {}, orientKey = () => (innerWidth > innerHeight ? 'L' : 'P');
+function noteHeight() { const k = orientKey(); tallest[k] = Math.max(tallest[k] || 0, innerHeight); }
+noteHeight(); addEventListener('resize', noteHeight);
+const barsShowing = () => innerHeight < (tallest[orientKey()] || 0) - 12;
+document.addEventListener('pointerdown', () => {
+  if (!fullPref || fsEl() || !fsAvail() || leaving) return;
+  if (appFull() && !barsShowing()) return;
+  enterFull().catch(() => {}); }, true);
+let wake = null;
+function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { wake = null; }); }).catch(() => {}); } catch (e) {} }
+document.addEventListener('visibilitychange', keepAwake);
+document.addEventListener('pointerdown', keepAwake, { once: true });
+fullLabel();
+
+// ---------------- phone back button ----------------
+let backArmed = false, leaving = false;
+function armBack() { if (!backArmed && !leaving && !$('exitO').classList.contains('show')) { try { history.pushState({ pp: 1 }, ''); backArmed = true; } catch (e) {} } }
+document.addEventListener('pointerdown', armBack, true);
+const shown = id => $(id).classList.contains('show');
+window.addEventListener('popstate', () => {
+  backArmed = false;
+  if (leaving) return;
+  if (shown('exitO')) return;                                  // second back while asking: let the app close
+  if (shown('askO')) { armBack(); return; }                    // a question must be answered with the buttons
+  if (shown('rules')) { $('rulesClose').click(); armBack(); return; }
+  const top = ['winO', 'menu'].find(shown);
+  if (top) { $(top).classList.remove('show'); refresh(); aiKick(); armBack(); return; }
+  if (shown('setup') && g && !g.over) { $('setup').classList.remove('show'); refresh(); aiKick(); armBack(); return; }
+  document.querySelectorAll('.overlay.show').forEach(o => o.classList.remove('show'));
+  $('exitO').classList.add('show');                            // not re-armed: pressing back again leaves
+});
+$('exStay').onclick = () => { $('exitO').classList.remove('show'); if (g && !g.over) { refresh(); aiKick(); } else if (!g) openSetup(); armBack(); };
+$('exLeave').onclick = () => {
+  if (g) save(); leaving = true; $('exitO').classList.remove('show');
+  if (fsEl()) exitFull();
+  try { window.close(); } catch (e) {}
+  $('byeO').classList.add('show');
+};
+$('byeO').onclick = () => { leaving = false; $('byeO').classList.remove('show'); if (!g || g.over) openSetup(); armBack(); };
 soundLabel();
 requestAnimationFrame(() => { buildDice(); openSetup(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
