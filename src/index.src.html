@@ -435,7 +435,7 @@ function animateDice(a, b) { return new Promise(done => {
 // ---------------- coins ----------------
 const layer = $('layer');
 function buildCoins() {
-  layer.innerHTML = ''; ui.els = []; ui.disp = g.players.map(p => p.pos);
+  layer.innerHTML = ''; ui.els = []; ui.focusTurn = -1; ui.disp = g.players.map(p => p.pos);
   g.players.forEach((p, i) => { const d = document.createElement('div'); d.className = 'coin';
     d.innerHTML = `<img src="${A['coin_' + p.color]}" alt=""><span class="face"></span>`; layer.appendChild(d); ui.els.push(d); });
   layout();
@@ -462,13 +462,15 @@ async function glide(el, pts, dur, easing = 'linear') {           // move along 
   setXY(el, pts[pts.length - 1]); an.cancel();
 }
 // when the board is zoomed, keep the moving coin in view
-function follow(pt, force) {
+function follow(pt, force, smooth) {
   const w = $('boardWrap'); if (!w.classList.contains('zoomed')) return;
   const inn = $('boardInner'), x = pt.x / 100 * inn.offsetWidth, y = pt.y / 100 * inn.offsetHeight;
   const vx = x - w.scrollLeft, vy = y - w.scrollTop;
   if (force || vx < w.clientWidth * .22 || vx > w.clientWidth * .78 || vy < w.clientHeight * .22 || vy > w.clientHeight * .78)
-    w.scrollTo({ left: x - w.clientWidth / 2, top: y - w.clientHeight / 2, behavior: force ? 'auto' : 'smooth' });
+    w.scrollTo({ left: x - w.clientWidth / 2, top: y - w.clientHeight / 2, behavior: force && !smooth ? 'auto' : 'smooth' });
 }
+// when the turn passes, centre the zoomed board on the new player's coin before they roll
+function focusTurn(i, smooth = true) { const el = ui.els[i]; if (el && el._x != null) follow({ x: el._x, y: el._y - 3 }, true, smooth); }
 $('zoomBtn').onclick = () => { const w = $('boardWrap'); w.classList.toggle('zoomed'); $('zoomBtn').textContent = w.classList.contains('zoomed') ? '🔎' : '🔍';
   if (g && ui.els.length) { const el = ui.els[ui.busy ? ui.actor : g.turn]; requestAnimationFrame(() => follow({ x: el._x, y: el._y - 3 }, true)); } };
 async function hopTo(i, n) {
@@ -587,6 +589,7 @@ function refresh() {
     notes.innerHTML = html;
   }
   ui.els.forEach((el, i) => el.classList.toggle('cur', !g.over && i === ti));
+  if (!ui.busy && !g.over && ui.els.length && ti !== ui.focusTurn) { ui.focusTurn = ti; requestAnimationFrame(() => focusTurn(ti)); }
   $('mAuto').textContent = 'Auto-pass to next player: ' + (g.autoPass ? 'On' : 'Off');
   $('menuMode').textContent = 'Coins move: ' + (g.mode === 'each' ? 'for each roll' : 'on final count') + ' (locked)';
 }
