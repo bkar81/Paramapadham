@@ -4,21 +4,21 @@
  "version": 1,
  "test": {
   "title": "Test 4: the snake on 121",
-  "expect": "Gold is on 120 and rolls a 1: it lands on 121, the snake, and slides to 100. The 1 gives another roll; the 2 takes Gold to 102 and ends the turn.",
+  "expect": "Purple is on 120 and rolls a 1: it lands on 121, the snake, and slides to 100. The 1 gives another roll; the 2 takes Purple to 102 and ends the turn.",
   "rolls": [
    1,
    2
   ]
  },
- "savedAt": "2026-12-01T20:04:25.967Z",
+ "savedAt": "2026-12-01T22:20:50.534Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Gold",
-    "color": "gold",
+    "name": "Purple",
+    "color": "purple",
     "auto": false,
     "pos": 120,
     "rank": null

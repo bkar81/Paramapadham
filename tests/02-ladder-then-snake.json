@@ -4,7 +4,7 @@
  "version": 1,
  "test": {
   "title": "Test 2: ladder, then snake (Move for each roll)",
-  "expect": "Gold hops 40 → 45 → 51 → 52, climbs the ladder to 72, then the 3 lands on 75 — a snake — and Gold slides down to 10.",
+  "expect": "Purple hops 40 → 45 → 51 → 52, climbs the ladder to 72, then the 3 lands on 75 — a snake — and Purple slides down to 10.",
   "rolls": [
    5,
    6,
@@ -12,15 +12,15 @@
    3
   ]
  },
- "savedAt": "2026-12-01T20:04:25.967Z",
+ "savedAt": "2026-12-01T22:20:50.533Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Gold",
-    "color": "gold",
+    "name": "Purple",
+    "color": "purple",
     "auto": false,
     "pos": 40,
     "rank": null

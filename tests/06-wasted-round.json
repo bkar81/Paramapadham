@@ -4,21 +4,21 @@
  "version": 1,
  "test": {
   "title": "Test 6: a wasted round (Move on final count)",
-  "expect": "Gold is on 118 and rolls 1 then 5: 124 is past 122, so the whole round is wasted. Gold stays on 118 and the turn passes to Blue.",
+  "expect": "Purple is on 118 and rolls 1 then 5: 124 is past 122, so the whole round is wasted. Purple stays on 118 and the turn passes to Blue.",
   "rolls": [
    1,
    5
   ]
  },
- "savedAt": "2026-12-01T20:04:25.968Z",
+ "savedAt": "2026-12-01T22:20:50.535Z",
  "game": {
   "v": 1,
   "mode": "total",
   "autoPass": true,
   "players": [
    {
-    "name": "Gold",
-    "color": "gold",
+    "name": "Purple",
+    "color": "purple",
     "auto": false,
     "pos": 118,
     "rank": null

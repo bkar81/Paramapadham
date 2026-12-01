@@ -4,21 +4,21 @@
  "version": 1,
  "test": {
   "title": "Test 8: one player left",
-  "expect": "Gold rolls 1 and reaches 132 — 1st. Blue rolls 1 and reaches 132 — 2nd. Then the game asks whether to continue for Red, the last player.",
+  "expect": "Purple rolls 1 and reaches 132 — 1st. Blue rolls 1 and reaches 132 — 2nd. Then the game asks whether to continue for Red, the last player.",
   "rolls": [
    1,
    1
   ]
  },
- "savedAt": "2026-12-01T20:04:25.968Z",
+ "savedAt": "2026-12-01T22:20:50.535Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Gold",
-    "color": "gold",
+    "name": "Purple",
+    "color": "purple",
     "auto": false,
     "pos": 131,
     "rank": null

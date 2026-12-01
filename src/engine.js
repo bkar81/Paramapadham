@@ -1,6 +1,6 @@
 // Paramapadham rules engine — pure logic, no DOM. Works in the browser and in node (for tests).
 const Engine = (() => {
-  const COLORS = ['gold', 'blue', 'red', 'green'];
+  const COLORS = ['purple', 'blue', 'red', 'green'];
   const SNAKES = { 17: 6, 26: 3, 43: 21, 47: 25, 55: 33, 59: 8, 75: 10, 97: 73, 106: 1, 111: 88, 113: 109, 119: 95, 121: 100 };
   const LADDERS = { 16: 28, 19: 39, 30: 50, 41: 61, 52: 72, 63: 83, 65: 105, 74: 94, 79: 117, 87: 115 };
   const ZONE = 122, LAST = 132;
@@ -145,6 +145,7 @@ const Engine = (() => {
       if (!x || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 4) return 'players missing';
       const seen = new Set();
       for (const p of x.players) {
+        if (p.color === 'gold') { p.color = 'purple'; if (p.name === 'Gold') p.name = 'Purple'; }   // older files
         if (!COLORS.includes(p.color) || seen.has(p.color)) return 'bad colour'; seen.add(p.color);
         if (!Number.isInteger(p.pos) || p.pos < 0 || p.pos > LAST) return 'bad square for ' + p.name;
         if (p.rank != null && !(Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 4)) return 'bad rank for ' + p.name;

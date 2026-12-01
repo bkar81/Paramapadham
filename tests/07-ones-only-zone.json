@@ -4,7 +4,7 @@
  "version": 1,
  "test": {
   "title": "Test 7: the 1s-only zone",
-  "expect": "Gold is on 122. The 6 and 5 do not move it (roll again). The 1 and 1 move it to 124. The 5 that comes right after a 1 ends the turn at once.",
+  "expect": "Purple is on 122. The 6 and 5 do not move it (roll again). The 1 and 1 move it to 124. The 5 that comes right after a 1 ends the turn at once.",
   "rolls": [
    6,
    5,
@@ -13,15 +13,15 @@
    5
   ]
  },
- "savedAt": "2026-12-01T20:04:25.968Z",
+ "savedAt": "2026-12-01T22:20:50.535Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Gold",
-    "color": "gold",
+    "name": "Purple",
+    "color": "purple",
     "auto": false,
     "pos": 122,
     "rank": null
