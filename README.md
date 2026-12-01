@@ -18,7 +18,7 @@ The traditional Tamil Paramapadham (snakes and ladders) board game, as an instal
 - **122–132:** only 1s count. 5/6/12 give another roll without moving; 2/3/4 end the turn. After a 1 (or arriving on 122) the next roll must be a 1, otherwise the turn ends.
 - First to 132 wins; play continues for the other places. When one player is left (or only computers), the game asks whether to continue.
 
-Snakes: 17→6, 26→3, 43→21, 47→25, 55→33, 59→8, 75→10, 97→73, 106→1, 111→89, 113→109, 119→95, 121→99
+Snakes: 17→6, 26→3, 43→21, 47→25, 55→33, 59→8, 75→10, 97→73, 106→1, 111→88, 113→109, 119→95, 121→100
 Ladders: 16→28, 19→39, 30→50, 41→61, 52→72, 63→83, 65→105, 74→94, 79→117, 87→115
 
 ## Files
