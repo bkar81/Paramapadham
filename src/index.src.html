@@ -57,12 +57,14 @@ header{display:flex;align-items:center;gap:8px}
 #notes .bad{color:#ffb3a3;font-weight:700}
 #bottom{display:flex;gap:8px;align-items:stretch}
 #tray{position:relative;flex:1;height:112px;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#7a3b1c,#3a160a 75%);box-shadow:inset 0 3px 14px #000c,0 0 0 2px #8f5d26;perspective:700px;overflow:hidden;cursor:pointer}
-#tray .hint{position:absolute;inset:auto 0 5px 0;text-align:center;font-size:11.5px;color:#f5d9a3aa;pointer-events:none}
+#tray .mat{position:absolute;inset:0;background-size:100% 100%;opacity:0;transition:opacity .45s ease;pointer-events:none;border-radius:14px}
+#tray .mat.on{opacity:1}
+#tray .hint{position:absolute;inset:auto 0 6px 0;text-align:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:.2px;text-shadow:0 1px 2px #000,0 0 8px #000c;pointer-events:none;z-index:2}
 .barWrap{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .bar{position:absolute;transform-style:preserve-3d}
 .dface{position:absolute;left:0;top:0;background-size:100% 100%;backface-visibility:hidden;border-radius:4px}
 .shadow{position:absolute;border-radius:50%;background:radial-gradient(#000a,#0000 70%);transform:translate(-50%,-50%)}
-#rollVal{position:absolute;right:10px;top:6px;font-weight:900;font-size:26px;color:var(--gold2);text-shadow:0 2px 6px #000}
+#rollVal{position:absolute;z-index:2;right:10px;top:6px;font-weight:900;font-size:26px;color:var(--gold2);text-shadow:0 2px 6px #000}
 #btns{display:flex;flex-direction:column;gap:6px;width:108px}
 .btn{flex:1;border:0;border-radius:14px;padding:8px 6px;font-size:16px;font-weight:800;cursor:pointer;color:#fff;background:#5b3a22;box-shadow:0 3px 0 #2a170b}
 .btn:disabled{opacity:.35;cursor:default}
@@ -448,11 +450,23 @@ async function play(ev) {
 }
 const ordinal = n => n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[n] || 'th');
 
+// ---------------- per-player velvet mat behind the dice ----------------
+let matNow = null;
+function setMat(color) {
+  if (matNow === color) return; matNow = color;
+  const tray = document.getElementById('tray');
+  const d = document.createElement('div'); d.className = 'mat';
+  d.style.backgroundImage = `url(${A['mat_' + color]})`;
+  tray.insertBefore(d, tray.firstChild); void d.offsetWidth; d.classList.add('on');
+  [...tray.querySelectorAll('.mat')].slice(1).forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 500); });
+}
+
 // ---------------- screen ----------------
 function refresh() {
   if (!g) return;
   const ti = ui.busy ? ui.actor : g.turn, p = g.players[ti];
   $('turnCoin').src = A['coin_' + p.color];
+  setMat(p.color);
   $('turnName').textContent = g.over ? 'Game over' : (p.auto ? '🤖 ' : '') + p.name;
   $('modeBadge').textContent = g.mode === 'each' ? 'Each roll' : 'Final count';
   $('msg').textContent = message();
