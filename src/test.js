@@ -29,10 +29,13 @@ function rolls(g, list) { const ev = []; for (const v of list) ev.push(...E.appl
 { const g = game('total', 118); rolls(g, [1, 2]); ok(g.players[0].pos === 100, 'total 118+3 = 121 snake -> 100'); }
 { const g = game('total', 118); rolls(g, [6]); ok(g.players[0].pos === 118 && g.turn === 1 && g.last.wasted, 'total 118+6 wasted, turn passes'); }
 { const g = game('total', 118); rolls(g, [1, 5]); ok(g.players[0].pos === 118 && g.turn === 1, 'total 118+1+5 wasted'); }
-{ const g = game('each', 118); rolls(g, [6, 1, 3]); ok(g.players[0].pos === 98, 'each 118: 6 skipped, 1 -> 119 snake 95, +3 = 98'); }
-{ const g = game('each', 118); rolls(g, [6, 12, 4]); ok(g.players[0].pos === 122, 'each 118: 6,12 skipped, 4 -> 122'); }
+{ const g = game('each', 118); rolls(g, [6]); ok(g.players[0].pos === 118 && g.turn === 1 && g.last.wasted, 'each 118: 6 goes past 122 -> round wasted, turn passes at once'); }
+{ const g = game('each', 118); rolls(g, [4]); ok(g.players[0].pos === 122, 'each 118: 4 -> 122'); }
+{ const g = game('each', 115); rolls(g, [5, 6]); ok(g.players[0].pos === 115 && g.turn === 1, 'each 115: 5 -> 120, then 6 past 122 -> back to 115'); }
+{ const g = game('each', 73); const ev = rolls(g, [6, 6]); ok(g.players[0].pos === 73 && ev.some(e => e.t === 'waste' && e.from === 117 && e.to === 73), 'each 73: 6 -> 79 ladder 117, 6 past 122 -> ladder cancelled, back to 73'); }
+{ const g = game('each', 0); rolls(g, [1]); g.players[0].pos = 120; g.series.vpos = 120; rolls(g, [6]); ok(g.players[0].pos === 0 && g.turn === 1, 'entered this round then wasted -> back off the board'); }
 { const g = game('each', 120); rolls(g, [1]); ok(g.players[0].pos === 100, 'each 120: 1 -> 121 snake -> 100'); }
-{ const g = game('each', 120); rolls(g, [5, 2]); ok(g.players[0].pos === 122, 'each 120: 5 skipped, 2 -> 122'); }
+{ const g = game('each', 120); rolls(g, [5]); ok(g.players[0].pos === 120 && g.turn === 1, 'each 120: 5 past 122 -> wasted'); }
 
 // ---- 122 to 132: only 1s ----
 { const g = game('total', 120); rolls(g, [1, 1, 1, 3]); ok(g.players[0].pos === 123 && g.last.rolls[3].st === 'unused', 'total 120: 1,1,1,3 -> 123, 3 not used'); }
@@ -43,7 +46,7 @@ function rolls(g, list) { const ev = []; for (const v of list) ev.push(...E.appl
 { const g = game('each', 122); rolls(g, [3]); ok(g.players[0].pos === 122 && g.turn === 1, 'zone: 3 ends turn'); }
 { const g = game('each', 122); rolls(g, [12, 1, 12]); ok(g.players[0].pos === 123 && g.turn === 1, 'zone: 12 ok before a 1, not after'); }
 { const g = game('total', 118); rolls(g, [1, 1, 1, 1, 1, 6]); ok(g.players[0].pos === 123 && g.turn === 1, 'total 118: four 1s reach 122, fifth 1 ->123, 6 ends'); }
-{ const g = game('each', 120); rolls(g, [5]); ok(g.turn === 0, 'each 120: 5 skipped but rolls again'); rolls(g, [1]); ok(g.players[0].pos === 100, '...then 1 -> 121 snake'); }
+{ const g = game('each', 120); rolls(g, [2]); ok(g.players[0].pos === 122 && g.turn === 1, 'each 120: 2 -> 122'); }
 
 // ---- finishing, ranks and prompts ----
 { const g = game('each', 131, { third: true }); rolls(g, [1]); ok(g.players[0].rank === 1 && g.turn === 1 && g.phase === 'roll', 'finish 1st, game continues with 3 players');

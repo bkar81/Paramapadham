@@ -19,7 +19,7 @@ The traditional Tamil Paramapadham (snakes and ladders) board game, as an instal
 - Two dhayakattai, 0–3 each; two blanks = 12. **1, 5, 6, 12** roll again; **2, 3, 4** end the turn.
 - A coin enters only with a **1** (onto square 1). Rolls before the 1 are not used; all rolls after it count.
 - Ladder foot → climb. Snake head → slide to the tail. No cutting.
-- Must land on **122 exactly**. Each-roll mode: a roll that goes past 122 is skipped. Final-count mode: going past 122 wastes the whole round.
+- Must land on **122 exactly**. A roll that would go past 122 wastes the **whole round** (both modes) and the turn passes at once; in each-roll mode the coin goes back to where the round started, cancelling any ladder or snake taken in that round.
 - **122–132:** only 1s count. 5/6/12 give another roll without moving; 2/3/4 end the turn. After a 1 (or arriving on 122) the next roll must be a 1, otherwise the turn ends.
 - First to 132 wins; play continues for the other places. When one player is left (or only computers), the game asks whether to continue.
 
@@ -37,7 +37,7 @@ A test file can add `"test": {"title", "expect", "rolls": [6, 1, 5]}` — the po
 A recording holds a `start` game plus `events`: `roll {a,b,v}`, `next`, `answer {yes}`, `autoPass {on}`.
 
 ## Test scenarios
-The `tests/` folder holds saved games for the tricky rules: entering with 1, ladder then snake, exact landing on 122, the 121 snake, 1,1,1,3 from 120 in final-count mode, a wasted round, the 1s-only zone, the "continue for the last player?" and "only computers left" questions. Load one with **📂 Load saved game**; a pop-up says what will happen. Regenerate them with `node src/mktests.js`.
+The `tests/` folder holds saved games for the tricky rules: entering with 1, ladder then snake, going past 122 (round wasted), the 121 snake, 1,1,1,3 from 120 in final-count mode, a wasted round, the 1s-only zone, the "continue for the last player?" and "only computers left" questions. Load one with **📂 Load saved game**; a pop-up says what will happen. Regenerate them with `node src/mktests.js`.
 
 ## Files
 - `index.html` — the whole game in one file (images embedded)

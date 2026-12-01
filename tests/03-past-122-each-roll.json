@@ -3,15 +3,14 @@
  "type": "save",
  "version": 1,
  "test": {
-  "title": "Test 3: landing exactly on 122 (Move for each roll)",
-  "expect": "Gold is on 118. The 6 and the 12 would go past 122, so they are skipped (but give another roll). The 4 lands exactly on 122 and ends the turn.",
+  "title": "Test 3: going past 122 (Move for each roll)",
+  "expect": "Gold is on 115. The 5 takes it to 120 (roll again). The 6 would go past 122, so the whole round is wasted: a funny sound plays, Gold goes back to 115 and the turn passes to Blue.",
   "rolls": [
-   6,
-   12,
-   4
+   5,
+   6
   ]
  },
- "savedAt": "2026-12-01T19:45:11.103Z",
+ "savedAt": "2026-12-01T20:04:25.967Z",
  "game": {
   "v": 1,
   "mode": "each",
@@ -21,7 +20,7 @@
     "name": "Gold",
     "color": "gold",
     "auto": false,
-    "pos": 118,
+    "pos": 115,
     "rank": null
    },
    {

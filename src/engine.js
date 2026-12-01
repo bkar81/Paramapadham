@@ -37,10 +37,11 @@ const Engine = (() => {
       else { rec.st = 'unused'; rec.note = 'needs 1 first'; }
     } else if (S.vpos < ZONE) {                             // must land exactly on 122
       const t = S.vpos + v;
-      if (t > ZONE) {
-        rec.st = 'unused';
-        if (each) rec.note = 'past 122';
-        else { rec.note = 'past 122 — round wasted'; S.wasted = true; end = true; }
+      if (t > ZONE) {                                       // past 122: the whole round is wasted, in both modes
+        rec.st = 'unused'; rec.note = 'past 122 — round wasted'; S.wasted = true; end = true;
+        ev.push({ t: 'waste', p: g.turn, from: each ? p.pos : S.start, to: S.start });
+        if (each) p.pos = S.start;                          // undo every move of this round, ladders and snakes too
+        S.vpos = S.start;
       } else if (each) {
         ev.push({ t: 'hop', p: g.turn, path: range(S.vpos, t) });
         let land = t; const sp = special(t);

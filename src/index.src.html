@@ -199,7 +199,7 @@ body.replaying #app{padding-top:max(46px,env(safe-area-inset-top))}
     <li>Your coin enters the board only with a <b>1</b> (தாயம்) — it goes onto square 1. Rolls before that 1 are not used; every roll after it counts.</li>
     <li>Land on the foot of a <b>ladder</b> → climb up. Land on a <b>snake's head</b> → slide down to its tail.</li>
     <li>No cutting — coins can share a square.</li>
-    <li>You must land on <b>122 exactly</b>.<br><i>Move for each roll:</i> a roll that would go past 122 is skipped.<br><i>Move on final count:</i> if the rolls go past 122, the whole round is wasted.</li>
+    <li>You must land on <b>122 exactly</b>. If a roll would take you past 122, the <b>whole round is wasted</b> and the turn passes at once. In <i>Move for each roll</i> the coin goes back to where it started the round — any ladder or snake taken in that round is cancelled too.</li>
     <li><b>122 to 132:</b> only 1s count, one square each. 5, 6 and 12 give another roll but don't move you; 2, 3, 4 end the turn. Once you roll a 1 (or reach 122), the next roll must be another 1 — anything else ends your turn.</li>
     <li>Reach <b>132 — Paramapadham</b> — to finish. Play goes on for 2nd, 3rd…</li>
   </ul>
@@ -377,6 +377,19 @@ function sSnake() { const a = ac(); if (!a || !ui.sound) return; const t = a.cur
   [392, 370, 349].forEach((f, i) => reed(t + i * .36, f, .32, .17, .008, .97));
   reed(t + 1.08, 330, 1.0, .17, .035, .9); }
 function sGulp() { const a = ac(); if (!a || !ui.sound) return; thud(a.currentTime, 1.1, 260, 55); }
+function sWaste() { const a = ac(); if (!a || !ui.sound) return; const t = a.currentTime;
+  { const o = a.createOscillator(), gn = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();      // slide whistle going down
+    o.type = 'sine'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(260, t + .75);
+    lfo.frequency.value = 9; lg.gain.value = 25; lfo.connect(lg); lg.connect(o.frequency);
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.22, t + .03); gn.gain.setValueAtTime(.22, t + .6); gn.gain.exponentialRampToValueAtTime(.001, t + .8);
+    o.connect(gn); gn.connect(a.destination); o.start(t); o.stop(t + .85); lfo.start(t); lfo.stop(t + .85); }
+  [.9, 1.15].forEach((d, i) => { const o = a.createOscillator(), gn = a.createGain(), f = i ? 300 : 380;           // boing boing
+    o.type = 'sine'; o.frequency.setValueAtTime(f * .6, t + d); o.frequency.exponentialRampToValueAtTime(f * 1.6, t + d + .06); o.frequency.exponentialRampToValueAtTime(f * .8, t + d + .22);
+    gn.gain.setValueAtTime(.28, t + d); gn.gain.exponentialRampToValueAtTime(.001, t + d + .25); o.connect(gn); gn.connect(a.destination); o.start(t + d); o.stop(t + d + .3); });
+  { const d = 1.45, o = a.createOscillator(), lp = a.createBiquadFilter(), gn = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();   // raspberry
+    o.type = 'sawtooth'; o.frequency.value = 95; lfo.type = 'square'; lfo.frequency.value = 28; lg.gain.value = 30; lfo.connect(lg); lg.connect(o.frequency);
+    lp.type = 'lowpass'; lp.frequency.value = 900; gn.gain.setValueAtTime(0, t + d); gn.gain.linearRampToValueAtTime(.2, t + d + .03); gn.gain.exponentialRampToValueAtTime(.001, t + d + .5);
+    o.connect(lp); lp.connect(gn); gn.connect(a.destination); o.start(t + d); o.stop(t + d + .55); lfo.start(t + d); lfo.stop(t + d + .55); } }
 function sWin() { const a = ac(); if (!a || !ui.sound) return; const t = a.currentTime;
   [523, 659, 784, 1047, 784, 1047].forEach((f, i) => reed(t + i * .14, f, i === 5 ? .7 : .16, .14, i === 5 ? .025 : .01));
   [0, .35, .7, 1.05].forEach((d, i) => clink(t + d, 1.1, [880, 1110, 1320, 1760][i])); }
@@ -481,7 +494,9 @@ async function hopTo(i, n) {
 function face(i, f) { const s = ui.els[i].querySelector('.face'); s.textContent = f || ''; s.classList.toggle('on', !!f); }
 function bubble(n, text, sad) {
   const c = center(n), b = document.createElement('div'); b.className = 'bubble' + (sad ? ' sad' : ''); b.textContent = text;
-  b.style.left = Math.min(Math.max(c.x, 17), 83) + '%'; b.style.top = Math.max(c.y - 3.2, 6) + '%'; layer.appendChild(b);
+  b.style.left = c.x + '%'; b.style.top = Math.max(c.y - 3.2, 6) + '%'; layer.appendChild(b);
+  { const W = layer.clientWidth, half = b.offsetWidth / 2 + 6, px = c.x / 100 * W;          // keep the whole bubble on the board
+    b.style.left = Math.min(Math.max(px, half), W - half) / W * 100 + '%'; }
   b.animate([{ opacity: 0, transform: 'translate(-50%,-80%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-100%) scale(1.08)', offset: .15 }, { opacity: 1, transform: 'translate(-50%,-100%) scale(1)', offset: .8 }, { opacity: 0, transform: 'translate(-50%,-130%) scale(1)' }], { duration: 2200, fill: 'forwards' }).onfinish = () => b.remove();
 }
 function particles(n, list, count = 12, spread = 9, dur = 1100) {
@@ -525,6 +540,21 @@ async function slide(i, from, to) {
   img.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-10deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(0)' }], { duration: 700 });
   await sleep(900); face(i, '');
 }
+async function wasted(i, from, to) {
+  const el = ui.els[i], img = el.querySelector('img'), c = { x: el._x, y: el._y };
+  face(i, '🙈'); sWaste();
+  bubble(from || 1, to ? `💨 Round wasted! Back to ${to}` : '💨 Round wasted! Back off the board', true);
+  await anim(img, [{ transform: 'rotate(0)' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(16deg)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(12deg)' }, { transform: 'rotate(0)' }], { duration: 650 }).then(an => an.cancel());
+  if (from !== to) {
+    const b = to ? spot(to) : spot(0, 0, 1, seatOf(i));
+    particles(from || 1, ['💨', '💨', '❓'], 6, 5, 800);
+    img.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(-360deg) scale(.8)', offset: .5 }, { transform: 'rotate(-720deg) scale(1)' }], { duration: 800, easing: 'ease-in-out' });
+    await glide(el, [c, { x: (c.x + b.x) / 2, y: Math.min(c.y, b.y) - 5 }, b], 800, 'ease-in-out');
+    ui.disp[i] = to;
+    await anim(img, [{ transform: 'scale(1)' }, { transform: 'scale(1.25,.75)' }, { transform: 'scale(.9,1.1)' }, { transform: 'scale(1)' }], { duration: 380 }).then(an => an.cancel());
+  } else await sleep(900);
+  await sleep(500); face(i, '');
+}
 async function play(ev) {
   for (const e of ev) {
     const i = e.p, el = ui.els[i];
@@ -533,6 +563,7 @@ async function play(ev) {
     else if (e.t === 'hop') { for (const n of e.path) await hopTo(i, n); }
     else if (e.t === 'ladder') { await sleep(120); await climb(i, e.from, e.to); ui.note = `🪜 Ladder! ${e.from} → ${e.to}`; }
     else if (e.t === 'snake') { await sleep(120); await slide(i, e.from, e.to); ui.note = `🐍 Snake bite! ${e.from} → ${e.to}`; }
+    else if (e.t === 'waste') { await sleep(150); await wasted(i, e.from, e.to); ui.note = `💨 Past 122 — round wasted${e.to ? ', back to ' + e.to : ''}`; }
     else if (e.t === 'finish') { sWin(); face(i, '🤩'); particles(132, ['🎉', '🌸', '✨', '🏆', '🌼'], 22, 12, 1500); bubble(132, `🏆 ${g.players[i].name} — ${ordinal(e.rank)}!`); await sleep(1600); face(i, ''); }
     el.classList.remove('moving');
   }
@@ -580,7 +611,7 @@ function refresh() {
     $('stripState').textContent = s.live ? 'rolling…' : 'turn over';
     s.rolls.forEach((r, k) => { if (k) { const sp = document.createElement('span'); sp.className = 'sep'; sp.textContent = g.mode === 'total' ? '+' : '›'; chips.appendChild(sp); }
       const c = document.createElement('div'); c.className = 'chip ' + (s.wasted && r.st !== 'enter' ? 'unused' : r.st) + (k === s.rolls.length - 1 ? ' last' : ''); c.textContent = r.v; c.title = r.note; chips.appendChild(c); });
-    if (g.mode === 'total') { const t = document.createElement('div'); t.className = 'total'; t.textContent = s.wasted ? 'Wasted' : 'Total ' + s.total; chips.appendChild(t); }
+    if (g.mode === 'total' || s.wasted) { const t = document.createElement('div'); t.className = 'total'; t.textContent = s.wasted ? 'Wasted' : 'Total ' + s.total; chips.appendChild(t); }
     const un = s.rolls.filter(r => r.st === 'unused');
     let html = '';
     if (s.rolls.some(r => r.st === 'enter')) html += '1 → entered. ';
@@ -629,7 +660,7 @@ async function doRoll(given) {
   if (g.mode === 'total' && g.series) ui.note = `${r.v} — roll again`;
   refresh();
   await play(ev);
-  if (!g.series && g.last && g.last.wasted) ui.note = 'Went past 122 — round wasted';
+  if (!g.series && g.last && g.last.wasted && !ui.note) ui.note = '💨 Past 122 — round wasted';
   ui.lastTurn = turnBefore;
   ui.busy = false; save(); layout(); refresh();
   afterStep();

@@ -17,8 +17,8 @@ out('01-enter-with-1.json', 'Test 1: entering the board', 'Gold is waiting. The 
 g = base('each'); g.players[0].pos = 40; g.players[1].pos = 30;
 out('02-ladder-then-snake.json', 'Test 2: ladder, then snake (Move for each roll)', 'Gold hops 40 → 45 → 51 → 52, climbs the ladder to 72, then the 3 lands on 75 — a snake — and Gold slides down to 10.', [5, 6, 1, 3], g);
 
-g = base('each'); g.players[0].pos = 118; g.players[1].pos = 30;
-out('03-exact-122-each-roll.json', 'Test 3: landing exactly on 122 (Move for each roll)', 'Gold is on 118. The 6 and the 12 would go past 122, so they are skipped (but give another roll). The 4 lands exactly on 122 and ends the turn.', [6, 12, 4], g);
+g = base('each'); g.players[0].pos = 115; g.players[1].pos = 30;
+out('03-past-122-each-roll.json', 'Test 3: going past 122 (Move for each roll)', 'Gold is on 115. The 5 takes it to 120 (roll again). The 6 would go past 122, so the whole round is wasted: a funny sound plays, Gold goes back to 115 and the turn passes to Blue.', [5, 6], g);
 
 g = base('each'); g.players[0].pos = 120; g.players[1].pos = 30;
 out('04-120-snake-121.json', 'Test 4: the snake on 121', 'Gold is on 120 and rolls a 1: it lands on 121, the snake, and slides to 100. The 1 gives another roll; the 2 takes Gold to 102 and ends the turn.', [1, 2], g);
