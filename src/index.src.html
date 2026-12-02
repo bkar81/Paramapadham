@@ -132,6 +132,8 @@ body.nobtn #btns{display:none}
 .popt.taken{opacity:.38;cursor:not-allowed}
 .popt.taken::after{content:"🔒";position:absolute;top:4px;right:6px;font-size:13px}
 .popt small{font-weight:600;font-size:10.5px;color:#8a6a4a}
+.bot{height:1.25em;width:auto;vertical-align:-.28em;margin-right:.18em;filter:drop-shadow(0 1px 1px #0006)}
+.seathead img.bot{height:26px;margin:0}
 .seathead{display:flex;justify-content:flex-end;font-size:12px;font-weight:800;color:#7a2a0c;padding:0 12px;margin-top:6px}
 .radio{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:12px;border:2px solid #d8bd8a;background:#fff8;margin:6px 0;cursor:pointer}
 .radio.s{border-color:#c98b2c;background:#fff}
@@ -191,8 +193,8 @@ body.nobtn #btns{display:none}
   <h2>பரமபதம் · Paramapadham</h2>
   <label class="countrow">Number of players
     <select id="pCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></label>
-  <p style="text-align:center;margin:4px 0;font-size:13px">Tap a pawn to change it · tick 🤖 for a computer player</p>
-  <div class="seathead">🤖</div>
+  <p style="text-align:center;margin:4px 0;font-size:13px">Tap a pawn to change it · tick <img class="bot" data-asset="bot" alt="computer"> for a computer player</p>
+  <div class="seathead"><img class="bot" data-asset="bot" alt="computer"></div>
   <div id="seats"></div>
   <h3>How coins move</h3>
   <label class="radio s" id="rEach"><input type="radio" name="mode" value="each" checked><div><b>Move for each roll</b><small>The coin moves after every roll, in the order rolled. Snakes and ladders count on every square it lands on.</small></div></label>
@@ -337,6 +339,7 @@ const NAMES = { red: 'Red', blue: 'Blue', green: 'Green', honey: 'Amber', violet
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('[data-asset]').forEach(el => el.src = A[el.dataset.asset]);
+const BOT = `<img class="bot" src="${A.bot}" alt="computer">`;
 $('boardImg').src = A.board;
 
 // ---------------- board geometry (measured on the 3298 x 3840 board) ----------------
@@ -642,7 +645,7 @@ function refresh() {
   }
   $('turnCoin').src = A['coin_' + p.color];
   setMat(p.color);
-  $('turnName').textContent = g.over ? 'Game over' : (p.auto ? '🤖 ' : '') + p.name;
+  $('turnName').innerHTML = g.over ? 'Game over' : (p.auto ? BOT : '') + esc(p.name);
   $('modeBadge').textContent = g.mode === 'each' ? 'Each roll' : 'Final count';
   $('msg').textContent = message();
   const canR = !ui.busy && !ui.hold && !ui.replay && E.canRoll(g) && !E.cur(g).auto && !overlayOpen();
@@ -651,7 +654,7 @@ function refresh() {
   $('nextBtn').classList.toggle('show', g.phase === 'next' && !ui.busy);
   $('nextBtn').textContent = 'Next ➜';
   const cp = E.cur(g), cpuRolling = !g.over && !ui.replay && cp.auto && g.phase === 'roll';
-  $('trayHint').textContent = canR ? (g.series ? 'Roll again — tap the dice' : 'Tap the dice to roll') : cpuRolling && !ui.busy ? `🤖 ${cp.name} is rolling…` : '';
+  $('trayHint').innerHTML = canR ? (g.series ? 'Roll again — tap the dice' : 'Tap the dice to roll') : cpuRolling && !ui.busy ? `${BOT}${esc(cp.name)} is rolling…` : '';
   document.body.classList.toggle('nobtn', !!g.autoPass);
   tray.classList.toggle('ready', canR); tray.classList.toggle('wait', !canR && !ui.busy && !cpuRolling);
   // players
@@ -659,7 +662,7 @@ function refresh() {
   g.players.forEach((q, i) => { const d = document.createElement('div'); d.className = 'pchip' + (i === ti && !g.over ? ' on' : '');
     const pos = ui.busy ? ui.disp[i] : q.pos, rk = q.rank && !(ui.busy && i === ti) ? q.rank : null;
     const st = rk ? `🏆 ${ordinal(rk)}` : pos === 0 ? '⏳ needs 1' : pos >= E.ZONE ? `${pos} · 1s only` : `Square ${pos}`;
-    d.innerHTML = `<img src="${A['coin_' + q.color]}"><div><b>${q.auto ? '🤖 ' : ''}${esc(q.name)}</b><span>${st}</span></div>`; pl.appendChild(d); });
+    d.innerHTML = `<img src="${A['coin_' + q.color]}"><div><b>${q.auto ? BOT : ''}${esc(q.name)}</b><span>${st}</span></div>`; pl.appendChild(d); });
   // roll strip
   const s = E.strip(g), chips = $('chips'), notes = $('notes'); chips.innerHTML = ''; notes.innerHTML = '';
   if (!s) { $('stripWho').textContent = 'Rolls'; $('stripState').textContent = ''; }
@@ -735,8 +738,8 @@ function aiKick() {
 function showAsk() {
   const left = g.players.filter(q => q.rank == null), names = left.map(q => q.name).join(', ');
   if (g.ask === 'last') { $('askT').textContent = '🏁 One player left'; $('askP').innerHTML = `Only <b>${esc(left[0].name)}</b> is still playing. Do you want to continue for ${esc(left[0].name)}?`; $('askYes').textContent = 'Yes, continue'; }
-  else if (g.ask === 'cpuLast') { $('askT').textContent = '🤖 Only the computer is left'; $('askP').innerHTML = `Only the computer player <b>${esc(left[0].name)}</b> is left. Do you want to watch it play to the end?`; $('askYes').textContent = 'Watch it play'; }
-  else { $('askT').textContent = '🤖 Only computers are left'; $('askP').innerHTML = `All the real players have finished. Only the computer players (<b>${esc(names)}</b>) are left. Do you want to watch the computers play?`; $('askYes').textContent = 'Watch them play'; }
+  else if (g.ask === 'cpuLast') { $('askT').innerHTML = BOT + 'Only the computer is left'; $('askP').innerHTML = `Only the computer player <b>${esc(left[0].name)}</b> is left. Do you want to watch it play to the end?`; $('askYes').textContent = 'Watch it play'; }
+  else { $('askT').innerHTML = BOT + 'Only computers are left'; $('askP').innerHTML = `All the real players have finished. Only the computer players (<b>${esc(names)}</b>) are left. Do you want to watch the computers play?`; $('askYes').textContent = 'Watch them play'; }
   $('askO').classList.add('show');
 }
 $('askYes').onclick = () => { $('askO').classList.remove('show'); E.answer(g, true); recEv({ k: 'answer', yes: true }); save(); layout(); refresh(); afterStep(); };
