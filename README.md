@@ -5,7 +5,7 @@ The traditional Tamil Paramapadham (snakes and ladders) board game, as an instal
 **Play:** https://bkar81.github.io/Paramapadham/
 
 - 2–7 players on one device (4 by default); any player can be the computer (🤖)
-- 7 gem pawns to choose from — Red, Blue, Green, Amber, Violet, Pink, Lavender — tap a pawn on the setup screen to change it (no two players the same); each has a matching velvet dice mat
+- 10 gem pawns to choose from — Red, Blue, Green, Amber, Diamond, Pearl, Black, Violet, Pink, Lavender — tap a pawn on the setup screen to change it (no two players the same); each has a matching velvet dice mat
 - Brass dhayakattai that tumble in 3D (same dice and sound as Dhayam)
 - Two move modes, chosen at the start and locked: **Move for each roll** or **Move on final count**
 - Coins hop square by square; ladder climbs with a happy tune, snake bites with a sad one
@@ -32,7 +32,7 @@ Ladders: 16→28, 19→39, 30→50, 41→61, 52→72, 63→83, 65→105, 74→94
 **⏺ Start recording** / **Stop recording & save** (or tick "Record this game from the start") downloads `paramapadham-recording-….json` — it also stops and downloads by itself when the game ends. **▶ Play a recording** replays it (0.5 s between steps) with ⏸ pause and ⏹ stop, for screen-recording.
 
 ### Editing a saved game for testing
-`game.players[]`: each player has `name`, `color` (`red`, `blue`, `green`, `honey` (Amber), `violet`, `pink`, `lavender`; older files with `gold`/`purple` load as violet), `auto` (computer), `pos` (`0` = not on the board yet, `1`–`132`), `rank` (finishing place or `null`).
+`game.players[]`: each player has `name`, `color` (`red`, `blue`, `green`, `honey` (Amber), `diamond`, `pearl`, `black`, `violet`, `pink`, `lavender`; older files with `gold`/`purple` load as violet), `auto` (computer), `pos` (`0` = not on the board yet, `1`–`132`), `rank` (finishing place or `null`).
 Game level: `mode` (`each` = move for each roll, `total` = move on final count), `autoPass`, `turn` (index into players), `phase` (`roll`, `next`, `ask`, `over`), `ask` (`last`, `cpu`, `cpuLast` when phase is `ask`), `series` (the turn in progress, or `null`).
 A test file can add `"test": {"title", "expect", "rolls": [6, 1, 5]}` — the pop-up shows what should happen and the dice show those values first, then random.
 A recording holds a `start` game plus `events`: `roll {a,b,v}`, `next`, `answer {yes}`, `autoPass {on}`.

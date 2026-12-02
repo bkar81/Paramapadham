@@ -78,9 +78,9 @@ pass++;
 { const c = E.clone(game('each')); c.players[1].color = 'red'; ok(E.validate(c) !== null, 'duplicate colour rejected'); }
 { const c = E.clone(game('each')); c.players[0].color = 'gold'; c.players[0].name = 'Gold'; ok(E.validate(c) === null && c.players[0].color === 'violet' && c.players[0].name === 'Violet', 'old gold file loads as purple'); }
 for (const mode of ['each', 'total']) for (let s = 0; s < 100; s++) {
-  const g = E.newGame(E.COLORS.map(c => ({ name: c, color: c })), { mode }); let n = 0;
+  const g = E.newGame(E.COLORS.slice(3, 10).map(c => ({ name: c, color: c })), { mode }); let n = 0;
   while (!g.over && n < 50000) { n++; if (g.phase === 'ask') E.answer(g, true); else E.applyRoll(g, E.rollValue()); }
   ok(g.over && g.players.map(q => q.rank).sort().join() === '1,2,3,4,5,6,7', '7-player game ends with ranks 1-7');
 }
-{ const c = E.clone(E.newGame(E.COLORS.map(c => ({ name: c, color: c })))); ok(E.validate(c) === null, '7-player save validates'); }
+{ const c = E.clone(E.newGame(E.COLORS.slice(0, 7).map(c => ({ name: c, color: c })))); ok(E.validate(c) === null, '7-player save validates'); }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

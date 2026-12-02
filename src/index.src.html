@@ -335,7 +335,7 @@ body.nobtn #btns{display:none}
 /*ENGINE*/
 (() => {
 const A = window.ASSETS, E = Engine, $ = id => document.getElementById(id);
-const NAMES = { red: 'Red', blue: 'Blue', green: 'Green', honey: 'Amber', violet: 'Violet', pink: 'Pink', lavender: 'Lavender' };
+const NAMES = { red: 'Red', blue: 'Blue', green: 'Green', honey: 'Amber', diamond: 'Diamond', pearl: 'Pearl', black: 'Black', violet: 'Violet', pink: 'Pink', lavender: 'Lavender' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll('[data-asset]').forEach(el => el.src = A[el.dataset.asset]);
@@ -781,7 +781,10 @@ $('slL').innerHTML = Object.entries(E.LADDERS).map(([a, b]) => `<span>🪜 ${a} 
 let seatsSt = null;
 function loadSeats() {
   let s = null; try { s = JSON.parse(localStorage.getItem('pp_setup') || 'null'); } catch (e) {}
-  if (!s || !Array.isArray(s.seats) || s.seats.length !== 7) s = { count: 4, seats: E.COLORS.map(c => ({ color: c, name: NAMES[c], auto: false })) };
+  if (!s || !Array.isArray(s.seats) || s.seats.length < 2) s = { count: 4, seats: [] };
+  E.COLORS.forEach(c => { if (!s.seats.some(x => x.color === c)) s.seats.push({ color: c, name: NAMES[c], auto: false }); });   // new pawns join the end
+  { const n = Math.min(7, Math.max(2, +s.count || 4)), rest = s.seats.slice(n).sort((x, y) => E.COLORS.indexOf(x.color) - E.COLORS.indexOf(y.color));
+    s.seats = s.seats.slice(0, n).concat(rest); }                                              // unused pawns stay in the default order
   const seen = new Set();                                                                        // tidy: valid, unique colours
   s.seats.forEach(x => { if (!E.COLORS.includes(x.color) || seen.has(x.color)) x.color = E.COLORS.find(c => !seen.has(c) && !s.seats.some(y => y !== x && y.color === c)) || E.COLORS.find(c => !seen.has(c)); seen.add(x.color); });
   s.count = Math.min(7, Math.max(2, +s.count || 4)); return s;

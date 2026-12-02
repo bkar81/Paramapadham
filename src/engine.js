@@ -1,6 +1,6 @@
 // Paramapadham rules engine — pure logic, no DOM. Works in the browser and in node (for tests).
 const Engine = (() => {
-  const COLORS = ['red', 'blue', 'green', 'honey', 'violet', 'pink', 'lavender'];
+  const COLORS = ['red', 'blue', 'green', 'honey', 'diamond', 'pearl', 'black', 'violet', 'pink', 'lavender'];
   const SNAKES = { 17: 6, 26: 3, 43: 21, 47: 25, 55: 33, 59: 8, 75: 10, 97: 73, 106: 1, 111: 88, 113: 109, 119: 95, 121: 100 };
   const LADDERS = { 16: 28, 19: 39, 30: 50, 41: 61, 52: 72, 63: 83, 65: 105, 74: 94, 79: 117, 87: 115 };
   const ZONE = 122, LAST = 132;
