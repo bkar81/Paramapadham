@@ -1,6 +1,6 @@
 // Paramapadham rules engine — pure logic, no DOM. Works in the browser and in node (for tests).
 const Engine = (() => {
-  const COLORS = ['purple', 'blue', 'red', 'green'];
+  const COLORS = ['red', 'blue', 'green', 'honey', 'violet', 'pink', 'lavender'];
   const SNAKES = { 17: 6, 26: 3, 43: 21, 47: 25, 55: 33, 59: 8, 75: 10, 97: 73, 106: 1, 111: 88, 113: 109, 119: 95, 121: 100 };
   const LADDERS = { 16: 28, 19: 39, 30: 50, 41: 61, 52: 72, 63: 83, 65: 105, 74: 94, 79: 117, 87: 115 };
   const ZONE = 122, LAST = 132;
@@ -142,13 +142,13 @@ const Engine = (() => {
   // check (and tidy) a game read from a file; returns an error message or null
   function validate(x) {
     try {
-      if (!x || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 4) return 'players missing';
+      if (!x || !Array.isArray(x.players) || x.players.length < 2 || x.players.length > 7) return 'players missing';
       const seen = new Set();
       for (const p of x.players) {
-        if (p.color === 'gold') { p.color = 'purple'; if (p.name === 'Gold') p.name = 'Purple'; }   // older files
+        if (p.color === 'gold' || p.color === 'purple') { p.color = 'violet'; if (p.name === 'Gold' || p.name === 'Purple') p.name = 'Violet'; }   // older files
         if (!COLORS.includes(p.color) || seen.has(p.color)) return 'bad colour'; seen.add(p.color);
         if (!Number.isInteger(p.pos) || p.pos < 0 || p.pos > LAST) return 'bad square for ' + p.name;
-        if (p.rank != null && !(Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 4)) return 'bad rank for ' + p.name;
+        if (p.rank != null && !(Number.isInteger(p.rank) && p.rank >= 1 && p.rank <= 7)) return 'bad rank for ' + p.name;
         if (p.pos === LAST && p.rank == null) return p.name + ' is on 132 without a rank';
         p.name = String(p.name || p.color).slice(0, 14); p.auto = !!p.auto; if (p.rank === undefined) p.rank = null;
       }

@@ -4,21 +4,21 @@
  "version": 1,
  "test": {
   "title": "Test 4: the snake on 121",
-  "expect": "Purple is on 120 and rolls a 1: it lands on 121, the snake, and slides to 100. The 1 gives another roll; the 2 takes Purple to 102 and ends the turn.",
+  "expect": "Red is on 120 and rolls a 1: it lands on 121, the snake, and slides to 100. The 1 gives another roll; the 2 takes Red to 102 and ends the turn.",
   "rolls": [
    1,
    2
   ]
  },
- "savedAt": "2026-12-01T22:20:50.534Z",
+ "savedAt": "2026-12-02T05:19:25.331Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Purple",
-    "color": "purple",
+    "name": "Red",
+    "color": "red",
     "auto": false,
     "pos": 120,
     "rank": null

@@ -4,7 +4,7 @@
  "version": 1,
  "test": {
   "title": "Test 5: 1, 1, 1, 3 from 120 (Move on final count)",
-  "expect": "The first two 1s reach 122 exactly, the third 1 counts in the 1s-only zone, so Purple moves once to 123. The 3 is shown as not used and ends the turn.",
+  "expect": "The first two 1s reach 122 exactly, the third 1 counts in the 1s-only zone, so Red moves once to 123. The 3 is shown as not used and ends the turn.",
   "rolls": [
    1,
    1,
@@ -12,15 +12,15 @@
    3
   ]
  },
- "savedAt": "2026-12-01T22:20:50.534Z",
+ "savedAt": "2026-12-02T05:19:25.331Z",
  "game": {
   "v": 1,
   "mode": "total",
   "autoPass": true,
   "players": [
    {
-    "name": "Purple",
-    "color": "purple",
+    "name": "Red",
+    "color": "red",
     "auto": false,
     "pos": 120,
     "rank": null

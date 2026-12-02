@@ -4,21 +4,21 @@
  "version": 1,
  "test": {
   "title": "Test 3: going past 122 (Move for each roll)",
-  "expect": "Purple is on 115. The 5 takes it to 120 (roll again). The 6 would go past 122, so the whole round is wasted: a funny sound plays, Purple goes back to 115 and the turn passes to Blue.",
+  "expect": "Red is on 115. The 5 takes it to 120 (roll again). The 6 would go past 122, so the whole round is wasted: a funny sound plays, Red goes back to 115 and the turn passes to Blue.",
   "rolls": [
    5,
    6
   ]
  },
- "savedAt": "2026-12-01T22:20:50.533Z",
+ "savedAt": "2026-12-02T05:19:25.331Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Purple",
-    "color": "purple",
+    "name": "Red",
+    "color": "red",
     "auto": false,
     "pos": 115,
     "rank": null

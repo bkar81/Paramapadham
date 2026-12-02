@@ -4,7 +4,7 @@
  "version": 1,
  "test": {
   "title": "Test 1: entering the board",
-  "expect": "Purple is waiting. The 6 is not used (needs a 1 first), the 1 puts Purple on square 1, then 5 and 3 take it to 6 and then 9. The 3 ends the turn.",
+  "expect": "Red is waiting. The 6 is not used (needs a 1 first), the 1 puts Red on square 1, then 5 and 3 take it to 6 and then 9. The 3 ends the turn.",
   "rolls": [
    6,
    1,
@@ -12,15 +12,15 @@
    3
   ]
  },
- "savedAt": "2026-12-01T22:20:50.521Z",
+ "savedAt": "2026-12-02T05:19:25.321Z",
  "game": {
   "v": 1,
   "mode": "each",
   "autoPass": true,
   "players": [
    {
-    "name": "Purple",
-    "color": "purple",
+    "name": "Red",
+    "color": "red",
     "auto": false,
     "pos": 0,
     "rank": null

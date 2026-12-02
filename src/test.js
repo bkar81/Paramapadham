@@ -3,7 +3,7 @@ const E = require('./engine.js');
 let pass = 0, fail = 0;
 function ok(c, m) { if (c) pass++; else { fail++; console.log('FAIL:', m); } }
 function game(mode, pos = 0, opt = {}) {
-  const g = E.newGame([{ name: 'A', color: 'purple' }, { name: 'B', color: 'blue' }, ...(opt.third ? [{ name: 'C', color: 'red', auto: opt.thirdAuto }] : [])], { mode, autoPass: true });
+  const g = E.newGame([{ name: 'A', color: 'red' }, { name: 'B', color: 'blue' }, ...(opt.third ? [{ name: 'C', color: 'red', auto: opt.thirdAuto }] : [])], { mode, autoPass: true });
   g.players[0].pos = pos; if (opt.bAuto) g.players[1].auto = true; return g;
 }
 function rolls(g, list) { const ev = []; for (const v of list) ev.push(...E.applyRoll(g, v)); return ev; }
@@ -60,7 +60,7 @@ function rolls(g, list) { const ev = []; for (const v of list) ev.push(...E.appl
 // ---- random full games never break ----
 for (const mode of ['each', 'total']) {
   for (let s = 0; s < 300; s++) {
-    const g = E.newGame([{ name: 'A', color: 'purple' }, { name: 'B', color: 'blue' }, { name: 'C', color: 'red' }, { name: 'D', color: 'green' }], { mode });
+    const g = E.newGame([{ name: 'A', color: 'red' }, { name: 'B', color: 'blue' }, { name: 'C', color: 'red' }, { name: 'D', color: 'green' }], { mode });
     let n = 0;
     while (!g.over && n < 20000) { n++; if (g.phase === 'ask') E.answer(g, true); else E.applyRoll(g, E.rollValue());
       g.players.forEach(q => { if (q.pos < 0 || q.pos > 132) throw new Error('bad pos ' + q.pos); }); }
@@ -69,12 +69,18 @@ for (const mode of ['each', 'total']) {
   }
 }
 // ---- random start and file checks ----
-for (let s = 0; s < 500; s++) { const g = E.randomGame([{ name: 'A', color: 'purple' }, { name: 'B', color: 'blue' }, { name: 'C', color: 'red' }], { mode: 'each' });
+for (let s = 0; s < 500; s++) { const g = E.randomGame([{ name: 'A', color: 'red' }, { name: 'B', color: 'blue' }, { name: 'C', color: 'red' }], { mode: 'each' });
   if (g.players.some(q => E.SNAKES[q.pos] || E.LADDERS[q.pos] || q.pos > 127 || q.pos === 1 || q.rank)) { fail++; console.log('FAIL random start', g.players.map(q => q.pos)); break; } }
 pass++;
 { const g = game('total', 50); rolls(g, [5]); const c = E.clone(g); ok(E.validate(c) === null && c.players[0].pos === 50, 'mid-turn save validates'); }
 { const c = E.clone(game('each')); c.players[0].pos = 140; ok(E.validate(c) !== null, 'bad square rejected'); }
 { const c = E.clone(game('each')); c.mode = 'x'; ok(E.validate(c) !== null, 'bad mode rejected'); }
-{ const c = E.clone(game('each')); c.players[1].color = 'purple'; ok(E.validate(c) !== null, 'duplicate colour rejected'); }
-{ const c = E.clone(game('each')); c.players[0].color = 'gold'; c.players[0].name = 'Gold'; ok(E.validate(c) === null && c.players[0].color === 'purple' && c.players[0].name === 'Purple', 'old gold file loads as purple'); }
+{ const c = E.clone(game('each')); c.players[1].color = 'red'; ok(E.validate(c) !== null, 'duplicate colour rejected'); }
+{ const c = E.clone(game('each')); c.players[0].color = 'gold'; c.players[0].name = 'Gold'; ok(E.validate(c) === null && c.players[0].color === 'violet' && c.players[0].name === 'Violet', 'old gold file loads as purple'); }
+for (const mode of ['each', 'total']) for (let s = 0; s < 100; s++) {
+  const g = E.newGame(E.COLORS.map(c => ({ name: c, color: c })), { mode }); let n = 0;
+  while (!g.over && n < 50000) { n++; if (g.phase === 'ask') E.answer(g, true); else E.applyRoll(g, E.rollValue()); }
+  ok(g.over && g.players.map(q => q.rank).sort().join() === '1,2,3,4,5,6,7', '7-player game ends with ranks 1-7');
+}
+{ const c = E.clone(E.newGame(E.COLORS.map(c => ({ name: c, color: c })))); ok(E.validate(c) === null, '7-player save validates'); }
 console.log(`${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
